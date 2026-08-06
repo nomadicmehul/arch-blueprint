@@ -1922,6 +1922,7 @@ end</code></pre>
       <p>When multiple clients write to the same key concurrently (or when replicas diverge during a network partition), conflicts arise. The system needs a mechanism to detect and resolve these conflicts. Vector clocks provide this mechanism by tracking the causal history of each value.</p>
       <p>A vector clock is a list of (server, counter) pairs associated with each value. When server S-A writes a value, it increments its own counter in the vector clock. When server S-B processes a write that was forwarded from S-A, it increments S-B's counter. By comparing vector clocks, we can determine if one version causally supersedes another (one clock is strictly greater than the other in all positions), or if two versions are concurrent (neither dominates the other, meaning both were written independently).</p>
       <p>Here is a worked example. Client 1 writes key "profile" with value V1 via server S-A. The vector clock becomes [(S-A, 1)]. Client 1 reads and updates to V2, again via S-A: clock is [(S-A, 2)]. Now, Client 2 reads V2 and updates to V3 via server S-B, creating clock [(S-A, 2), (S-B, 1)]. Meanwhile, Client 1 also updates V2 to V4 via S-A, creating clock [(S-A, 3)]. When these two writes converge, the system compares [(S-A, 2), (S-B, 1)] with [(S-A, 3)]. Neither dominates the other — they are concurrent. The system must now resolve the conflict, either by keeping both versions and letting the client merge them on the next read (application-level resolution, as DynamoDB does), or by using a deterministic rule like last-writer-wins (simpler but can lose data).</p>
+      <p>Vector clocks are powerful but come with two real downsides you should acknowledge. First, they push complexity onto the <strong>client</strong>: the application has to understand causal versus concurrent versions and implement merge logic. Second, the <strong>(server, counter) list can grow unbounded</strong> — every server that ever coordinates a write to a key adds an entry. In practice systems cap the list length and evict the oldest (server, counter) pairs once it crosses a threshold. That keeps the clock small but can make the causal history slightly inaccurate, occasionally flagging versions as concurrent when one actually preceded the other. It's a pragmatic trade-off, not a free lunch.</p>
 
       <div class="code-block">
         <pre><code>// Vector Clock Conflict Resolution - Pseudocode
@@ -1968,6 +1969,14 @@ function isDescendant(clock1, clock2):
       <h3>Permanent Failure Recovery with Merkle Trees</h3>
       <p>For permanent failures — where a node's disk dies and its data is lost — the system must detect which data is out of sync and repair it. Comparing every key-value pair across replicas would be prohibitively expensive. Instead, systems use Merkle trees (hash trees) for efficient anti-entropy synchronization.</p>
       <p>A Merkle tree is a binary tree where each leaf node contains the hash of a key-value pair, and each internal node contains the hash of its children. To check if two replicas have the same data, they exchange only their root hashes. If the roots match, all data is identical. If they differ, the nodes exchange child hashes and recursively narrow down to the specific subtrees that differ. This allows two replicas to identify exactly which keys are out of sync by exchanging only O(log N) hashes instead of O(N) key-value pairs, making synchronization efficient even for replicas with millions of keys.</p>
+      <p>Concretely, each replica builds its tree the same way, over the same key range:</p>
+      <ol>
+        <li><strong>Bucket the key space.</strong> Divide the range of keys this node owns into a fixed number of buckets — a common sizing is on the order of one million buckets for a billion keys, so each leaf covers a manageable slice.</li>
+        <li><strong>Hash each key in a bucket</strong> using a uniform hash function.</li>
+        <li><strong>Hash the bucket</strong> — compute one hash per bucket from the hashes of the keys it contains. These become the tree's leaves.</li>
+        <li><strong>Build upward</strong> — each parent node is the hash of its children, all the way to a single root.</li>
+      </ol>
+      <p>Now two replicas compare roots; if they differ they descend only into the mismatched branches, so a single stale bucket is pinpointed after roughly log(number of buckets) hash exchanges — the rest of the data is proven identical without ever being transferred.</p>
 
       <div class="diagram-container">
         <h3 class="diagram-title">Distributed Key-Value Store Architecture</h3>
@@ -2029,6 +2038,28 @@ function isDescendant(clock1, clock2):
       <div class="callout callout-info">
         <div class="callout-title">Write Path in Detail</div>
         <p>When a write arrives, the storage engine on each replica first writes it to a commit log (write-ahead log) for durability. Then the data is inserted into an in-memory table (MemTable). When the MemTable exceeds a size threshold, it is flushed to disk as an immutable SSTable (Sorted String Table). Periodic compaction merges multiple SSTables to remove deleted entries and consolidate data. This LSM-tree (Log-Structured Merge-tree) architecture is used by Cassandra, HBase, LevelDB, and RocksDB because it provides excellent write throughput.</p>
+      </div>
+
+      <h3>The Read Path: Finding a Key Without Scanning Every File</h3>
+      <p>Reads are the harder half of an LSM-tree. Because writes are flushed into many immutable SSTables over time, a single key could live in the MemTable or in any one of dozens of SSTables on disk. Scanning them all would make reads painfully slow. The engine avoids this with a <strong>bloom filter</strong> in front of each SSTable — a compact, probabilistic set-membership structure. A bloom filter can say "this key is <em>definitely not</em> in this SSTable" or "this key is <em>probably</em> here," so the engine skips every SSTable whose filter rules the key out and only reads from disk when a filter indicates a possible match.</p>
+      <div class="diagram-container">
+        <div class="diagram-title">Read path: memory first, then bloom-filtered SSTables</div>
+        <svg viewBox="0 0 720 210" class="arch-diagram" role="img" aria-label="A read checks the in-memory MemTable first; on a miss it consults each SSTable's bloom filter and only reads the SSTable on disk when the filter indicates the key may be present">
+          <defs><marker id="kvr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker></defs>
+          <g class="diagram-node"><rect x="16" y="84" width="110" height="50" rx="10" fill="var(--dg-client)"/><text x="71" y="114" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Read key</text></g>
+          <g class="diagram-node"><rect x="176" y="82" width="130" height="54" rx="8" fill="var(--dg-cache)"/><text x="241" y="105" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">MemTable</text><text x="241" y="121" text-anchor="middle" fill="var(--dg-node-label)" font-size="9">in memory</text></g>
+          <g class="diagram-node"><rect x="356" y="82" width="130" height="54" rx="8" fill="var(--dg-lb)"/><text x="421" y="105" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">Bloom filter</text><text x="421" y="121" text-anchor="middle" fill="var(--dg-node-label)" font-size="9">per SSTable</text></g>
+          <g class="diagram-node"><rect x="540" y="40" width="160" height="40" rx="8" fill="var(--dg-db)"/><text x="620" y="65" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">SSTable (maybe)</text></g>
+          <g class="diagram-node is-faded"><rect x="540" y="92" width="160" height="34" rx="8" fill="var(--dg-db)"/><text x="620" y="114" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" font-weight="700">SSTable — skipped</text></g>
+          <g class="diagram-node is-faded"><rect x="540" y="136" width="160" height="34" rx="8" fill="var(--dg-db)"/><text x="620" y="158" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" font-weight="700">SSTable — skipped</text></g>
+          <line x1="126" y1="109" x2="174" y2="109" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#kvr)"/>
+          <g><circle cx="150" cy="98" r="10" fill="var(--accent)"/><text x="150" y="102" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text></g>
+          <line x1="306" y1="109" x2="354" y2="109" stroke="var(--dg-arrow)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#kvr)"/>
+          <g><circle cx="330" cy="98" r="10" fill="var(--green)"/><text x="330" y="102" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">2</text></g>
+          <line x1="486" y1="100" x2="538" y2="62" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#kvr)"/>
+          <g><circle cx="512" cy="72" r="10" fill="var(--accent)"/><text x="512" y="76" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">3</text></g>
+        </svg>
+        <p class="flow-caption"><b>1</b> Check the in-memory MemTable &nbsp;&rarr;&nbsp; <b>2</b> on a miss, test each SSTable's bloom filter &nbsp;&rarr;&nbsp; <b>3</b> read from disk <em>only</em> the SSTable(s) the filter says might contain the key. Filters that rule the key out are skipped entirely, turning a potential many-file scan into one or two targeted disk reads.</p>
       </div>
 
       <div class="callout callout-warn">
@@ -2444,6 +2475,30 @@ Response 200:  { "longUrl": "...", "createdAt": "...", "clickCount": 48213 }</co
 
       <h3>URL Shortening: Hash Function Approach</h3>
       <p>One approach to generating the short code is to hash the long URL using a well-known hash function like MD5, SHA-256, or CRC32. MD5 produces a 128-bit (32 hex character) hash; SHA-256 produces 256 bits (64 hex characters). Since we only need a 7-character short code, we take the first 7 characters of the hash output. With a 62-character alphabet (a-z, A-Z, 0-9), 7 characters yield 62^7 = approximately 3.5 trillion possible short codes — far more than enough.</p>
+      <p>Why exactly 7 characters? Because each added character multiplies capacity by 62, so the length is chosen as the smallest <em>n</em> whose keyspace comfortably exceeds the total number of URLs you'll ever mint. At ~365 billion URLs over ten years (100M/day), <em>n</em> = 7 clears the bar with room to spare while keeping links short:</p>
+      <div class="table-scroll"><table class="comparison-table">
+        <thead>
+          <tr><th>Length (n)</th><th>Capacity (62<sup>n</sup>)</th><th>Enough for ~365B URLs?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>5</td><td>~916 million</td><td class="con">No</td></tr>
+          <tr><td>6</td><td>~56.8 billion</td><td class="con">No</td></tr>
+          <tr><td>7</td><td>~3.5 trillion</td><td class="pro">Yes (≈10× headroom)</td></tr>
+          <tr><td>8</td><td>~218 trillion</td><td class="pro">Yes (overkill, longer links)</td></tr>
+        </tbody>
+      </table></div>
+      <p>The comparison also explains why different hash functions get truncated to that same 7 characters — their full outputs are far longer than we need:</p>
+      <div class="table-scroll"><table class="comparison-table">
+        <thead>
+          <tr><th>Hash function</th><th>Output length</th><th>Note</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>CRC32</td><td>32 bits (~8 hex chars)</td><td>Fast but higher collision rate; still truncated to 7</td></tr>
+          <tr><td>MD5</td><td>128 bits (32 hex chars)</td><td>Truncate to the first 7 base62 chars</td></tr>
+          <tr><td>SHA-1 / SHA-256</td><td>160 / 256 bits (40 / 64 hex chars)</td><td>Stronger distribution; also truncated to 7</td></tr>
+        </tbody>
+      </table></div>
+      <p>Because we only keep the first 7 characters of whichever function we pick, the choice mainly affects collision rate and speed — not the final short-code length.</p>
       <p>The problem with truncating a hash is collisions. Two different long URLs might produce the same first 7 characters. To handle this, after generating the candidate short code, check the database. If the code already exists and maps to a different long URL, append a predefined string to the long URL and rehash (or try the next 7 characters of the hash). Alternatively, use a bloom filter for a fast probabilistic check before hitting the database — if the bloom filter says the code is not in use, it is definitely not in use, saving a database query.</p>
       <p>A nice property of hashing is idempotency: the same long URL always produces the same short code (before collision handling). This means if the same URL is shortened twice, it gets the same short link. However, the collision resolution process adds complexity and potential for race conditions under concurrent writes.</p>
 
@@ -2664,10 +2719,15 @@ Incoming (downloading pages): 500 TB / 30 days / 86,400 sec
       <p>The crawl starts with a set of seed URLs — the initial web pages from which the crawler discovers the rest of the web by following links. The choice of seed URLs significantly impacts crawl coverage and efficiency. A general-purpose crawler typically starts with a curated list of high-quality, well-connected websites: major news sites, Wikipedia, popular web directories, university homepages, and government portals. These sites are heavily linked to and from, so following their outbound links quickly leads to a broad cross-section of the web.</p>
       <p>For a domain-specific crawler (say, crawling only e-commerce sites or scientific papers), the seed list is more targeted. You might start with the top 100 e-commerce domains or a list of academic publisher sites. Some crawlers also accept seed URLs from external sources like web sitemaps (XML files that websites publish to help crawlers discover their pages) or from the results of previous crawls. The key principle is that seed selection should maximize the ratio of useful pages discovered per link followed.</p>
 
+      <h3>Traversal Strategy: Why BFS, Not DFS</h3>
+      <p>The web is a giant directed graph — pages are nodes, links are edges — so crawling is graph traversal, and the first design question is which order to visit nodes in. <strong>Depth-first search (DFS) is a poor fit:</strong> the web is effectively unbounded in depth, so a DFS can dive down one site's link chain almost forever and never come up for air. Crawlers therefore use <strong>breadth-first search (BFS)</strong> — a FIFO queue that visits all pages one link away, then two links away, and so on.</p>
+      <p>But <em>plain</em> BFS has two problems that shape the rest of the design. First, most links on a page point back to the same host, so naive BFS fetches many pages from one server in quick succession — impolite and likely to get you blocked. Second, plain BFS treats every URL as equally important, ignoring that some pages deserve to be crawled sooner. Solving these two problems — politeness and priority — is exactly what turns a simple queue into the URL frontier below.</p>
+
       <h3>URL Frontier: Not Just a Simple Queue</h3>
       <p>The URL frontier is the most sophisticated component of the crawler. It is the data structure that holds all the URLs that have been discovered but not yet crawled. A naive approach would be a simple FIFO queue, but a production crawler's frontier must satisfy two competing concerns: prioritization (crawl important pages first) and politeness (do not hammer any single web server).</p>
       <p>The frontier is split into two sub-modules. The <strong>prioritizer</strong> assigns a priority score to each URL based on signals like PageRank (how many important pages link to it), page freshness (how recently it was last crawled), update frequency (pages that change often should be recrawled more frequently), and URL depth (pages closer to the root of a domain are often more important). URLs are placed into one of several priority queues, and the crawler preferentially dequeues from higher-priority queues.</p>
       <p>The <strong>politeness module</strong> ensures that the crawler does not send too many requests to any single host in a short time. It maintains a separate FIFO queue for each hostname. A scheduler ensures that requests to the same host are spaced at least T seconds apart (typically 1-3 seconds, or as specified in the host's robots.txt crawl-delay directive). When the crawler is ready to fetch the next URL, the politeness module selects a host queue whose delay has elapsed and dequeues the next URL from it. This per-host rate limiting prevents the crawler from being blocked or causing denial-of-service conditions on target servers.</p>
+      <p><strong>Where does the frontier live?</strong> At web scale it holds <em>hundreds of millions</em> of URLs — far too many to keep in RAM. The standard design is a hybrid: the bulk of the frontier is persisted to disk (or a store like Redis/Kafka for a distributed crawl), while a smaller set of in-memory buffers holds the URLs about to be enqueued and dequeued. The buffers keep the hot path fast; the disk keeps the frontier durable and large. This also means the frontier survives a crash — which matters because a full web crawl runs for days or weeks.</p>
 
       <h3>HTML Fetcher and robots.txt Compliance</h3>
       <p>The HTML fetcher downloads web pages via HTTP. Before fetching any URL from a domain, the crawler must first download and parse that domain's <code>robots.txt</code> file, which specifies which paths the crawler is allowed to visit and which are disallowed. Respecting robots.txt is both an ethical obligation and a practical necessity — violating it can get your crawler's IP addresses banned. The robots.txt results are cached per domain with a TTL of 24 hours to avoid re-downloading the file before every fetch.</p>
@@ -2676,6 +2736,12 @@ Incoming (downloading pages): 500 TB / 30 days / 86,400 sec
       <h3>Content Parsing and Deduplication</h3>
       <p>After downloading a page, the crawler must verify that it is valid HTML and extract useful content. Malformed HTML is extremely common on the web — unclosed tags, invalid nesting, broken encoding. A robust HTML parser (like the one used in Chromium or a library like jsoup) handles these gracefully, producing a clean document tree that the rest of the pipeline can process reliably.</p>
       <p>Deduplication is critical because the same content often appears at multiple URLs (www.example.com and example.com, HTTP and HTTPS versions, pages with tracking parameters in the URL). Exact-match deduplication uses an MD5 or SHA-256 hash of the page content — if the hash matches a previously crawled page, the new page is skipped. For near-duplicate detection (pages that are 95% identical but differ in ads, timestamps, or navigation elements), SimHash is used. SimHash produces a fingerprint where similar documents have similar fingerprints, allowing efficient approximate matching by comparing fingerprint Hamming distances.</p>
+
+      <h3>JavaScript-Rendered Pages</h3>
+      <p>A modern trap: many pages ship almost no links in their raw HTML and instead build the content (and the links) in the browser with JavaScript — single-page apps, infinite-scroll feeds, AJAX-loaded sections. A naive fetcher that only parses the initial HTML will see an almost-empty page and miss most of the links. The fix is <strong>dynamic rendering</strong>: run the page in a headless browser (e.g., a headless Chromium) that executes the JavaScript, then extract links from the fully rendered DOM. Rendering is far more expensive than a plain fetch, so crawlers apply it selectively — detecting JS-heavy pages and routing only those through the render path, while cheap static pages skip it.</p>
+
+      <h3>Freshness and Recrawl Strategy</h3>
+      <p>Crawling is never "done" — pages change, and a stale index is a bad index. But recrawling everything on a fixed schedule wastes enormous capacity on pages that rarely change. Crawlers instead recrawl <strong>adaptively</strong>, driven by two signals: <em>update history</em> (a page observed to change often, like a news homepage, is recrawled far more frequently than an archival page that never changes) and <em>importance</em> (high-value or heavily-linked pages are refreshed sooner than obscure ones). This is why the URL frontier's prioritizer weighs freshness and update-frequency: recrawl decisions are just re-inserting a URL into the frontier at the right time with the right priority.</p>
 
       <h3>URL Extraction and Filtering</h3>
       <p>The URL extractor parses the HTML document tree and extracts all hyperlinks (<code>&lt;a href="..."&gt;</code> tags). Relative URLs like <code>/about</code> or <code>../contact.html</code> are converted to absolute URLs using the page's base URL. URLs are then normalized: converting the scheme and host to lowercase, removing default ports (80 for HTTP, 443 for HTTPS), resolving path components (removing <code>.</code> and <code>..</code> segments), removing fragment identifiers (<code>#section</code>), and sorting query parameters alphabetically. Normalization ensures that the same page is not crawled multiple times under different URL representations.</p>
@@ -2895,6 +2961,19 @@ class PolitenessScheduler {
         </svg>
       </div>
 
+      <h3>Gathering Contact Info: The User and Device Registry</h3>
+      <p>Before you can send anything, you need somewhere to send it — and that data has to be collected first. Contact information is gathered when a user signs up or installs the app: an email address and phone number are captured at registration, and each time the mobile app launches it obtains a fresh <strong>device token</strong> from the OS (APNs on iOS, FCM on Android) and posts it to your backend. Crucially, one user can have <em>many</em> devices (phone, tablet, laptop), so the model is a one-to-many relationship, usually split across two tables:</p>
+      <div class="table-scroll"><table class="comparison-table">
+        <thead>
+          <tr><th>Table</th><th>Key columns</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>user</code></td><td>user_id (PK), email, phone_number, country/timezone</td><td>One row per user — the email/SMS destinations and preferences</td></tr>
+          <tr><td><code>device</code></td><td>device_id (PK), user_id (FK), device_token, platform, last_seen</td><td>One row per device — the push destinations; many per user</td></tr>
+        </tbody>
+      </table></div>
+      <p>Keeping the registry clean matters: providers report invalid or expired tokens (a user uninstalled the app), and a good system prunes those on the feedback signal so you stop sending into the void.</p>
+
       <h3>End-to-End Notification Flow</h3>
       <p>Let us trace what happens when a user receives a like on their photo, triggering an iOS push notification. The complete flow involves ten steps that demonstrate how all the components work together.</p>
       <ol>
@@ -2964,6 +3043,15 @@ function sendWithRetry(notification, maxRetries = 5):
             sleep(baseDelay + jitter)
 
 // Retry timeline: ~1s, ~2s, ~4s, ~8s, ~16s (total ~31s before giving up)</code></pre>
+      </div>
+
+      <h3>Durability: The Notification Log</h3>
+      <p>Retries and dead-letter queues handle transient failures, but on their own they don't guarantee a notification is never silently lost — a message could be dropped before it ever reaches a queue. The standard safeguard is a <strong>persistent notification log</strong>: every notification is written to a database (with its status — <code>queued</code>, <code>sent</code>, <code>delivered</code>, <code>failed</code>) before and as it moves through the pipeline. If a worker crashes mid-send, a recovery process reads the log, finds notifications stuck in a non-terminal state, and re-drives them. The log doubles as an audit trail for support ("did we actually send this?") and as the source of truth for the analytics below.</p>
+      <div class="callout callout-info">
+        <p><strong>Securing the send API.</strong> The endpoint that accepts "send this notification" requests is powerful, so it must only be callable by your own trusted internal services — never the open internet. A common scheme issues each internal client an <strong>appKey / appSecret</strong> pair (or a signed service token); requests without valid credentials are rejected. This prevents an attacker who discovers the endpoint from blasting spam through your infrastructure and burning your provider quota.</p>
+      </div>
+      <div class="callout callout-tip">
+        <p><strong>Monitor the queue depth.</strong> The single most useful health metric for a notification system is the number of <em>queued but not-yet-sent</em> notifications. A rising queue depth means workers can't keep up — the signal to auto-scale more workers (or a warning that a downstream provider is degraded). Alert on it before the backlog turns into user-visible delays.</p>
       </div>
 
       <h3>Idempotency: Preventing Duplicate Notifications</h3>
