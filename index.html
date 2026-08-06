@@ -69,7 +69,7 @@
       <p class="hero-tagline">An interactive, open-source visual guide to mastering system design — built by the community, for the community.</p>
       <div class="hero-stats">
         <div class="stat"><span class="stat-num">16</span><span class="stat-label">Topics</span></div>
-        <div class="stat"><span class="stat-num">50+</span><span class="stat-label">Diagrams</span></div>
+        <div class="stat"><span class="stat-num">45+</span><span class="stat-label">Diagrams</span></div>
         <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Free & Open</span></div>
       </div>
       <a href="#scaling" class="hero-cta">Start Learning &darr;</a>
@@ -1596,6 +1596,47 @@ end</code></pre>
       <p>The most intuitive way to distribute keys across N servers is to compute <code>hash(key) % N</code>. For example, with 5 servers numbered 0 through 4, a key with hash value 137 would be assigned to server <code>137 % 5 = 2</code>. This works beautifully as long as N never changes. But in practice, servers fail and are replaced, traffic patterns shift requiring new servers to be added, and infrastructure changes mean servers are decommissioned. The moment N changes, the modulo result changes for almost every key.</p>
       <p>Consider a concrete example. You have 5 servers and 20 keys distributed using <code>hash(key) % 5</code>. Now server 4 crashes, leaving 4 servers. The new formula becomes <code>hash(key) % 4</code>. A key that previously hashed to 17 was on server <code>17 % 5 = 2</code>, but now it maps to <code>17 % 4 = 1</code>. Run through all 20 keys and you will find that roughly 80% of them now map to a different server. This means 80% of your cache entries become invalid (cache avalanche) or 80% of your data partitions need to be moved — a catastrophic amount of churn for what should be a routine operation.</p>
       <p>The fundamental flaw is that modular arithmetic creates a strong coupling between the hash value and the total server count. Changing N by even one causes a cascade of remappings. What we need is a scheme where adding or removing one server only affects the keys that were on that specific server, leaving all other key-to-server assignments unchanged. That scheme is consistent hashing.</p>
+
+      <div class="diagram-container">
+        <div class="diagram-title">Why <code>% N</code> falls apart: lose one server, remap almost everything</div>
+        <svg viewBox="0 0 720 250" class="arch-diagram" role="img" aria-label="With modulo 5, five keys map to servers; after one server leaves and the formula becomes modulo 4, four of the five keys move to a different server">
+          <text x="40" y="26" fill="var(--text)" font-size="12" font-weight="700">Before: hash(key) % 5</text>
+          <text x="400" y="26" fill="var(--text)" font-size="12" font-weight="700">After a server leaves: hash(key) % 4</text>
+          <line x1="360" y1="40" x2="360" y2="240" stroke="var(--dg-stroke)" stroke-width="1" stroke-dasharray="4,4"/>
+          <!-- rows: key, before-server, after-server, moved? -->
+          <!-- 17 -> S2 / S1 moved -->
+          <text x="40" y="66" fill="var(--text-muted)" font-family="monospace" font-size="12">key 17</text>
+          <g class="diagram-node"><rect x="150" y="52" width="46" height="24" rx="6" fill="var(--dg-server)"/><text x="173" y="69" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">S2</text></g>
+          <text x="400" y="66" fill="var(--text-muted)" font-family="monospace" font-size="12">key 17</text>
+          <g class="diagram-node"><rect x="510" y="52" width="46" height="24" rx="6" fill="var(--dg-fail)"/><text x="533" y="69" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">S1</text></g>
+          <text x="566" y="69" fill="var(--dg-fail)" font-size="10" font-weight="700">moved</text>
+          <!-- 22 -> S2 / S2 same -->
+          <text x="40" y="106" fill="var(--text-muted)" font-family="monospace" font-size="12">key 22</text>
+          <g class="diagram-node"><rect x="150" y="92" width="46" height="24" rx="6" fill="var(--dg-server)"/><text x="173" y="109" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">S2</text></g>
+          <text x="400" y="106" fill="var(--text-muted)" font-family="monospace" font-size="12">key 22</text>
+          <g class="diagram-node"><rect x="510" y="92" width="46" height="24" rx="6" fill="var(--dg-db)"/><text x="533" y="109" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">S2</text></g>
+          <text x="566" y="109" fill="var(--dg-db)" font-size="10" font-weight="700">stays</text>
+          <!-- 8 -> S3 / S0 moved -->
+          <text x="40" y="146" fill="var(--text-muted)" font-family="monospace" font-size="12">key 8</text>
+          <g class="diagram-node"><rect x="150" y="132" width="46" height="24" rx="6" fill="var(--dg-server)"/><text x="173" y="149" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">S3</text></g>
+          <text x="400" y="146" fill="var(--text-muted)" font-family="monospace" font-size="12">key 8</text>
+          <g class="diagram-node"><rect x="510" y="132" width="46" height="24" rx="6" fill="var(--dg-fail)"/><text x="533" y="149" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">S0</text></g>
+          <text x="566" y="149" fill="var(--dg-fail)" font-size="10" font-weight="700">moved</text>
+          <!-- 31 -> S1 / S3 moved -->
+          <text x="40" y="186" fill="var(--text-muted)" font-family="monospace" font-size="12">key 31</text>
+          <g class="diagram-node"><rect x="150" y="172" width="46" height="24" rx="6" fill="var(--dg-server)"/><text x="173" y="189" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">S1</text></g>
+          <text x="400" y="186" fill="var(--text-muted)" font-family="monospace" font-size="12">key 31</text>
+          <g class="diagram-node"><rect x="510" y="172" width="46" height="24" rx="6" fill="var(--dg-fail)"/><text x="533" y="189" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">S3</text></g>
+          <text x="566" y="189" fill="var(--dg-fail)" font-size="10" font-weight="700">moved</text>
+          <!-- 5 -> S0 / S1 moved -->
+          <text x="40" y="226" fill="var(--text-muted)" font-family="monospace" font-size="12">key 5</text>
+          <g class="diagram-node"><rect x="150" y="212" width="46" height="24" rx="6" fill="var(--dg-server)"/><text x="173" y="229" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">S0</text></g>
+          <text x="400" y="226" fill="var(--text-muted)" font-family="monospace" font-size="12">key 5</text>
+          <g class="diagram-node"><rect x="510" y="212" width="46" height="24" rx="6" fill="var(--dg-fail)"/><text x="533" y="229" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">S1</text></g>
+          <text x="566" y="229" fill="var(--dg-fail)" font-size="10" font-weight="700">moved</text>
+        </svg>
+        <p class="flow-caption">Four of these five keys land on a <b>different</b> server the instant <code>N</code> changes from 5 to 4 — about 80% churn. Consistent hashing (below) moves only the keys that lived on the departed server.</p>
+      </div>
 
       <div class="diagram-container">
         <h3 class="diagram-title">Consistent Hash Ring</h3>
