@@ -79,10 +79,12 @@ Share real-world experience, interview tips, or production war stories for any e
 ### 3. Improve Diagrams
 
 Our SVG diagrams follow these conventions:
-- **Color coding:** Blue `#4A90D9` (servers), Green `#27AE60` (databases), Orange `#F39C12` (caches), Purple `#8E44AD` (load balancers/middleware), Red `#E74C3C` (queues), Gray `#5D6D7E` (clients/workers)
-- **Style:** Rounded rectangles (`rx="8"`), white text on colored backgrounds
-- **Responsive:** Use `viewBox` for sizing, no fixed width/height attributes
-- **Arrows:** Use `<marker>` definitions for arrow heads
+- **Theme-aware color tokens (use these, not raw hex).** Fill nodes with CSS variables so they adapt to light/dark mode:
+  `var(--dg-server)` (web/app servers), `var(--dg-db)` (databases), `var(--dg-cache)` (caches), `var(--dg-cdn)` (CDN), `var(--dg-lb)` (load balancers / decision diamonds), `var(--dg-queue)` (queues), `var(--dg-client)` (clients/users), `var(--dg-dns)` (DNS), `var(--dg-worker)` (workers), `var(--dg-service)` (logical services), `var(--dg-fail)` (failure/error). Node labels use `fill="var(--dg-node-label)"`; captions and secondary text use `fill="var(--text-muted)"`; arrows use `stroke="var(--dg-arrow)"`. Never hard-code a hex fill — it will not switch with the theme.
+- **Style:** Rounded rectangles (`rx="8"`), label text via the tokens above. Wrap each `<g>` node in `class="diagram-node"` for the hover effect.
+- **Responsive:** Use `viewBox` for sizing, no fixed width/height attributes. Wrap wide tables in `<div class="table-scroll">…</div>` so they scroll instead of overflowing the page.
+- **Arrows:** Define `<marker>` arrow heads inside each SVG's own `<defs>`, and give every marker a **globally unique `id`** (marker IDs are shared across the whole page) — prefix by diagram, e.g. `id="s1a"`.
+- **Progressive teaching (preferred for multi-step topics):** wrap a sequence of steps in `<div class="diagram-steps">`, one `<div class="diagram-step">` per step, each with a `diagram-step-title`, a one-line `diagram-step-trigger` naming the bottleneck, and its own diagram. Use `<div class="diagram-pair">` with `.dg-tag.dg-bad` / `.dg-tag.dg-good` chips for "wrong vs right" comparisons, and numbered `<circle>` badges on arrows for request-flow order. See Chapter 1 for the full pattern.
 
 ### 4. Fix Issues
 

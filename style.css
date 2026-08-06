@@ -31,6 +31,22 @@
   --community-border: #4A90D9;
   --bar-bg: #4A90D9;
   --bar-slow-bg: #E74C3C;
+  /* Diagram color lexicon (fixed icon vocabulary, light) */
+  --dg-client: #5D6D7E;
+  --dg-dns: #85929E;
+  --dg-server: #4A90D9;
+  --dg-db: #27AE60;
+  --dg-cache: #F39C12;
+  --dg-cdn: #E67E22;
+  --dg-lb: #8E44AD;
+  --dg-queue: #E74C3C;
+  --dg-worker: #5D6D7E;
+  --dg-service: #34495E;
+  --dg-arrow: #94a3b8;
+  --dg-stroke: #cbd5e1;
+  --dg-fail: #E74C3C;
+  --dg-node-label: #ffffff;
+  --dg-surface: #ffffff;
 }
 
 [data-theme="dark"] {
@@ -56,6 +72,22 @@
   --community-border: #60a5fa;
   --bar-bg: #60a5fa;
   --bar-slow-bg: #ef4444;
+  /* Diagram color lexicon (fixed icon vocabulary, dark — lifted for contrast on dark cards) */
+  --dg-client: #7f8ea3;
+  --dg-dns: #9aa7b4;
+  --dg-server: #5b9be6;
+  --dg-db: #2ecc71;
+  --dg-cache: #f5a623;
+  --dg-cdn: #eb8f43;
+  --dg-lb: #a56fd0;
+  --dg-queue: #ef6d5f;
+  --dg-worker: #7f8ea3;
+  --dg-service: #64748b;
+  --dg-arrow: #64748b;
+  --dg-stroke: #475569;
+  --dg-fail: #ef6d5f;
+  --dg-node-label: #ffffff;
+  --dg-surface: #1e293b;
 }
 
 /* === Reset === */
@@ -435,6 +467,182 @@ a:hover {
   filter: brightness(1.15);
 }
 
+/* Faded / offline component (failure states) */
+.diagram-node.is-faded rect,
+.diagram-node.is-faded circle,
+.diagram-node.is-faded text,
+.diagram-node.is-faded path {
+  opacity: 0.28;
+}
+
+/* === Diagram Legend (color lexicon) === */
+.diagram-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 24px 0 8px;
+  padding: 16px 20px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+/* === Progressive Diagram Stepper === */
+.diagram-steps {
+  counter-reset: dg-step;
+  margin: 28px 0;
+}
+.diagram-step {
+  position: relative;
+  padding: 0 0 0 56px;
+  margin-bottom: 28px;
+}
+.diagram-step::before {
+  counter-increment: dg-step;
+  content: counter(dg-step);
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1rem;
+}
+/* connector line linking the step badges */
+.diagram-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 42px;
+  bottom: -28px;
+  width: 2px;
+  background: var(--border);
+}
+.diagram-step-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 4px 0 4px;
+}
+.diagram-step-trigger {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 12px;
+}
+.diagram-step-trigger strong {
+  color: var(--red);
+  font-style: normal;
+  font-weight: 700;
+}
+.diagram-step .diagram-container {
+  margin: 12px 0 0;
+}
+
+/* === Wrong-vs-Right diagram pair === */
+.diagram-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 24px 0;
+}
+.diagram-pair .diagram-container {
+  margin: 0;
+}
+.dg-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+.dg-tag.dg-bad {
+  color: var(--red);
+  background: rgba(231, 76, 60, 0.12);
+}
+.dg-tag.dg-good {
+  color: var(--green);
+  background: rgba(39, 174, 96, 0.14);
+}
+
+/* Animated "flow" along dashed data-flow arrows (marching ants) */
+@keyframes dg-flow {
+  to { stroke-dashoffset: -16; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arch-diagram line[stroke-dasharray] {
+    animation: dg-flow 0.9s linear infinite;
+  }
+}
+
+/* Gentle scroll-reveal for each progression step (JS adds .dg-reveal, so no-JS stays visible) */
+.diagram-step.dg-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .diagram-step.dg-reveal {
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+}
+.diagram-step.dg-reveal.dg-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Numbered flow badge caption used under stepper diagrams */
+.flow-caption {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 10px;
+  line-height: 1.6;
+}
+.flow-caption b {
+  color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .diagram-pair {
+    grid-template-columns: 1fr;
+  }
+  .diagram-step {
+    padding-left: 44px;
+  }
+  .diagram-step::before {
+    width: 30px;
+    height: 30px;
+    font-size: 0.85rem;
+  }
+  .diagram-step:not(:last-child)::after {
+    left: 14px;
+  }
+}
+
 /* === Data Table === */
 .table-responsive {
   overflow-x: auto;
@@ -783,6 +991,52 @@ a:hover {
 }
 .callout-warn .callout-title { color: #ca8a04; }
 
+/* === Interviewer / Candidate Dialogue === */
+.dialogue {
+  margin: 24px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  background: var(--bg-secondary);
+}
+.dialogue-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+.dialogue-line {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+  align-items: flex-start;
+}
+.dialogue-line:last-child { margin-bottom: 0; }
+.dialogue-who {
+  flex-shrink: 0;
+  width: 82px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 4px 0;
+}
+.dialogue-line.q .dialogue-who { color: var(--purple); }
+.dialogue-line.a .dialogue-who { color: var(--accent); }
+.dialogue-bubble {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.dialogue-line.q .dialogue-bubble { border-left: 3px solid var(--purple); }
+.dialogue-line.a .dialogue-bubble { border-left: 3px solid var(--accent); }
+
 /* === Interview Tip Box === */
 .interview-tip {
   background: linear-gradient(135deg, var(--accent-light), var(--community-bg));
@@ -834,6 +1088,18 @@ a:hover {
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
+}
+
+/* Wrapper that lets wide tables scroll inside their own box on narrow
+   screens instead of forcing the whole page to scroll horizontally. */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 20px 0;
+}
+.table-scroll .comparison-table,
+.table-scroll .data-table {
+  margin: 0;
 }
 
 .comparison-table th {
@@ -959,6 +1225,8 @@ code {
   border-radius: 4px;
   font-size: 0.87em;
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* === Wider content for detailed chapters === */
