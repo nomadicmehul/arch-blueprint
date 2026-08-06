@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arch Blueprint — System Design Visual Guide</title>
+  <meta name="description" content="An interactive, open-source visual guide to mastering system design concepts. Learn scaling, caching, sharding, and 16+ architecture patterns.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏗️</text></svg>">
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<nav id="sidebar" class="sidebar" aria-label="Chapter navigation">
+  <div class="sidebar-header">
+    <span class="logo">⬡ Arch Blueprint</span>
+    <button id="sidebar-close" class="sidebar-close" aria-label="Close sidebar">&times;</button>
+  </div>
+  <ul class="nav-list">
+    <li><a href="#scaling" class="nav-link" data-chapter="1"><span class="nav-num">01</span> Scaling Fundamentals</a></li>
+    <li><a href="#estimation" class="nav-link" data-chapter="2"><span class="nav-num">02</span> Estimation Techniques</a></li>
+    <li><a href="#framework" class="nav-link" data-chapter="3"><span class="nav-num">03</span> Interview Framework</a></li>
+    <li><a href="#rate-limiter" class="nav-link" data-chapter="4"><span class="nav-num">04</span> Rate Limiter</a></li>
+    <li><a href="#consistent-hashing" class="nav-link" data-chapter="5"><span class="nav-num">05</span> Consistent Hashing</a></li>
+    <li><a href="#kv-store" class="nav-link" data-chapter="6"><span class="nav-num">06</span> Key-Value Store</a></li>
+    <li><a href="#id-generator" class="nav-link" data-chapter="7"><span class="nav-num">07</span> Unique ID Generator</a></li>
+    <li><a href="#url-shortener" class="nav-link" data-chapter="8"><span class="nav-num">08</span> URL Shortener</a></li>
+    <li><a href="#web-crawler" class="nav-link" data-chapter="9"><span class="nav-num">09</span> Web Crawler</a></li>
+    <li><a href="#notifications" class="nav-link" data-chapter="10"><span class="nav-num">10</span> Notification System</a></li>
+    <li><a href="#news-feed" class="nav-link" data-chapter="11"><span class="nav-num">11</span> News Feed</a></li>
+    <li><a href="#chat-system" class="nav-link" data-chapter="12"><span class="nav-num">12</span> Chat System</a></li>
+    <li><a href="#autocomplete" class="nav-link" data-chapter="13"><span class="nav-num">13</span> Search Autocomplete</a></li>
+    <li><a href="#video-platform" class="nav-link" data-chapter="14"><span class="nav-num">14</span> Video Platform</a></li>
+    <li><a href="#cloud-storage" class="nav-link" data-chapter="15"><span class="nav-num">15</span> Cloud Storage</a></li>
+    <li><a href="#keep-learning" class="nav-link" data-chapter="16"><span class="nav-num">16</span> Keep Learning</a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <a href="CONTRIBUTING.md" class="contribute-link">+ Add a Use Case</a>
+  </div>
+</nav>
+
+<!-- ===== MAIN WRAPPER ===== -->
+<div class="main-wrapper">
+
+  <!-- ===== TOP BAR ===== -->
+  <header class="topbar">
+    <button id="hamburger" class="hamburger" aria-label="Open navigation">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="search-box">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search" placeholder="Search topics…" autocomplete="off">
+    </div>
+    <div class="topbar-actions">
+      <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode">
+        <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+      <a href="https://github.com" class="icon-btn github-link" aria-label="View on GitHub" target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">⬡ Arch <span class="highlight">Blueprint</span></h1>
+      <p class="hero-tagline">An interactive, open-source visual guide to mastering system design — built by the community, for the community.</p>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">16</span><span class="stat-label">Topics</span></div>
+        <div class="stat"><span class="stat-num">50+</span><span class="stat-label">Diagrams</span></div>
+        <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Free & Open</span></div>
+      </div>
+      <a href="#scaling" class="hero-cta">Start Learning &darr;</a>
+    </div>
+  </section>
+
+  <!-- ===== CONTENT ===== -->
+  <main class="content">
+
+    <!-- ==================== CHAPTER 1: SCALING ==================== -->
+    <section id="scaling" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">01</span>
+        <h2>Scaling From Zero to Millions</h2>
+      </div>
+      <p class="chapter-intro">Every large-scale system began as a simple single-server application. The journey from handling a handful of requests to serving millions of concurrent users involves layering well-known architectural patterns on top of each other — load balancing, replication, caching, content delivery, and data partitioning. Understanding this progression is the foundation of all system design thinking.</p>
+
+      <div class="diagram-container">
+        <h3 class="diagram-title">Evolution of a Scalable Architecture</h3>
+        <svg viewBox="0 0 900 520" class="arch-diagram" role="img" aria-label="Scaling architecture diagram showing users, DNS, load balancer, web servers, cache, databases, CDN, and message queue">
+          <!-- Users -->
+          <g class="diagram-node">
+            <rect x="10" y="220" width="100" height="50" rx="25" fill="#5D6D7E" />
+            <text x="60" y="250" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Users</text>
+          </g>
+          <!-- DNS -->
+          <g class="diagram-node">
+            <rect x="160" y="140" width="90" height="44" rx="8" fill="#85929E" />
+            <text x="205" y="167" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">DNS</text>
+          </g>
+          <!-- CDN -->
+          <g class="diagram-node">
+            <rect x="160" y="300" width="90" height="44" rx="8" fill="#F39C12" />
+            <text x="205" y="327" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">CDN</text>
+          </g>
+          <!-- Arrow: Users → DNS -->
+          <line x1="110" y1="235" x2="158" y2="170" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
+          <!-- Arrow: Users → CDN -->
+          <line x1="110" y1="255" x2="158" y2="315" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
+          <!-- Arrow: Users → LB -->
+          <line x1="110" y1="245" x2="300" y2="245" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
+          <!-- Load Balancer -->
+          <g class="diagram-node">
+            <rect x="302" y="218" width="120" height="54" rx="10" fill="#8E44AD" />
+            <text x="362" y="240" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Load</text>
+            <text x="362" y="256" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Balancer</text>
+          </g>
+          <!-- Web Server 1 -->
+          <g class="diagram-node">
+            <rect x="475" y="170" width="110" height="46" rx="8" fill="#4A90D9" />
+            <text x="530" y="198" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Web Server 1</text>
+          </g>
+          <!-- Web Server 2 -->
+          <g class="diagram-node">
+            <rect x="475" y="270" width="110" height="46" rx="8" fill="#4A90D9" />
+            <text x="530" y="298" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Web Server 2</text>
+          </g>
+          <!-- LB → Server 1 -->
+          <line x1="422" y1="235" x2="473" y2="198" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
+          <!-- LB → Server 2 -->
+          <line x1="422" y1="255" x2="473" y2="288" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
+          <!-- Cache -->
+          <g class="diagram-node">
+            <rect x="640" y="130" width="100" height="46" rx="8" fill="#F39C12" />
+            <text x="690" y="158" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Cache</text>
+          </g>
+          <!-- Server 1 → Cache -->
+          <line x1="585" y1="185" x2="638" y2="160" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
+          <!-- Master DB -->
+          <g class="diagram-node">
+            <rect x="640" y="220" width="100" height="46" rx="8" fill="#27AE60" />
+            <text x="690" y="240" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">Primary DB</text>
+            <text x="690" y="254" text-anchor="middle" fill="#fff" font-size="9">(writes)</text>
+          </g>
+          <!-- Replica DB -->
+          <g class="diagram-node">
+            <rect x="640" y="310" width="100" height="46" rx="8" fill="#27AE60" />
+            <text x="690" y="330" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">Replica DB</text>
+            <text x="690" y="344" text-anchor="middle" fill="#fff" font-size="9">(reads)</text>
+          </g>
+          <!-- Server → DBs -->
+          <line x1="585" y1="198" x2="638" y2="238" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
+          <line x1="585" y1="293" x2="638" y2="330" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
+          <!-- Primary → Replica replication arrow -->
+          <line x1="690" y1="266" x2="690" y2="308" stroke="#27AE60" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrowGreen)"/>
+          <!-- Message Queue -->
+          <g class="diagram-node">
+            <rect x="475" y="390" width="130" height="46" rx="8" fill="#E74C3C" />
+            <text x="540" y="418" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Message Queue</text>
+          </g>
+          <!-- Workers -->
+          <g class="diagram-node">
+            <rect x="660" y="390" width="100" height="46" rx="8" fill="#5D6D7E" />
+            <text x="710" y="418" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Workers</text>
+          </g>
+          <!-- Server 2 → Queue -->
+          <line x1="530" y1="316" x2="530" y2="388" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
+          <!-- Queue → Workers -->
+          <line x1="605" y1="413" x2="658" y2="413" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
+          <!-- Labels -->
+          <text x="362" y="210" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-style="italic">distributes traffic</text>
+          <text x="690" y="285" text-anchor="middle" fill="#27AE60" font-size="9" font-style="italic">replication</text>
+          <text x="690" y="120" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-style="italic">Redis / Memcached</text>
+          <!-- Arrow Markers -->
+          <defs>
+            <marker id="arrowGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#aaa"/></marker>
+            <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#27AE60"/></marker>
+          </defs>
+        </svg>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>Vertical vs Horizontal Scaling</h4>
+          <p><strong>Vertical (scale up):</strong> Add more CPU/RAM to one machine. Simple but has hardware limits and creates a single point of failure.<br><strong>Horizontal (scale out):</strong> Add more machines. More complex but provides redundancy and virtually unlimited capacity.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Load Balancer</h4>
+          <p>Sits between users and your server fleet, distributing incoming requests across healthy servers using algorithms like round-robin, least-connections, or IP hash. Eliminates single points of failure in the web tier and enables auto-scaling.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Database Replication</h4>
+          <p>A primary database handles all write operations while one or more replica databases serve read traffic. This improves read performance (most apps are read-heavy), provides data redundancy, and increases availability.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Caching</h4>
+          <p>Store frequently accessed data in fast, in-memory stores like Redis or Memcached. Read-through caching checks the cache first — on a miss, it fetches from the database and stores the result. Consider cache expiration, consistency, and eviction policies (LRU, LFU, FIFO).</p>
+        </div>
+        <div class="concept-card">
+          <h4>Content Delivery Network (CDN)</h4>
+          <p>A geographically distributed network of servers that caches static assets (images, CSS, JS) close to users. Reduces latency dramatically — a user in Tokyo gets assets from a nearby CDN node instead of your origin server in Virginia.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Stateless Web Tier</h4>
+          <p>Move session data out of web servers into shared storage (Redis, database). When any server can handle any request, scaling becomes trivial — just add or remove servers behind the load balancer without worrying about sticky sessions.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Message Queues</h4>
+          <p>Decouple producers from consumers using durable queues (Kafka, RabbitMQ, SQS). The producer publishes tasks and moves on; workers process them asynchronously. Allows independent scaling and absorbs traffic spikes gracefully.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Database Sharding</h4>
+          <p>Split a large database into smaller shards, each holding a subset of data determined by a sharding key (e.g., user_id % N). Challenges include resharding when data grows unevenly, cross-shard joins, and celebrity/hotspot key problems.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>Keep the web tier stateless for easy horizontal scaling</li>
+          <li>Build redundancy at every tier — no single points of failure</li>
+          <li>Cache aggressively to reduce database load</li>
+          <li>Use CDN for static assets to cut global latency</li>
+          <li>Decouple components with message queues for resilience</li>
+          <li>Shard databases when a single instance can no longer handle growth</li>
+          <li>Invest in monitoring, logging, and automation early</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Have a real-world scaling story from your interview or production experience? <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 2: ESTIMATION ==================== -->
+    <section id="estimation" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">02</span>
+        <h2>Back-of-the-Envelope Estimation</h2>
+      </div>
+      <p class="chapter-intro">Before diving into architecture, you need to understand the scale of the problem. Back-of-the-envelope estimation is the skill of quickly calculating system capacity requirements — how many queries per second, how much storage, how much bandwidth. These rough calculations guide design decisions and demonstrate quantitative thinking in interviews.</p>
+
+      <div class="diagram-container">
+        <h3 class="diagram-title">Latency Numbers Every Engineer Should Know</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr><th>Operation</th><th>Latency</th><th>Visual Scale</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>L1 cache reference</td><td>~0.5 ns</td><td><div class="bar" style="width:1%"></div></td></tr>
+              <tr><td>L2 cache reference</td><td>~7 ns</td><td><div class="bar" style="width:2%"></div></td></tr>
+              <tr><td>Main memory reference</td><td>~100 ns</td><td><div class="bar" style="width:4%"></div></td></tr>
+              <tr><td>SSD random read</td><td>~150 &mu;s</td><td><div class="bar" style="width:15%"></div></td></tr>
+              <tr><td>HDD disk seek</td><td>~10 ms</td><td><div class="bar" style="width:40%"></div></td></tr>
+              <tr><td>Send 1 KB over 1 Gbps network</td><td>~10 &mu;s</td><td><div class="bar" style="width:6%"></div></td></tr>
+              <tr><td>Round trip within same datacenter</td><td>~500 &mu;s</td><td><div class="bar" style="width:20%"></div></td></tr>
+              <tr><td>Round trip CA → Netherlands</td><td>~150 ms</td><td><div class="bar bar-slow" style="width:80%"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>Powers of Two</h4>
+          <p>Memorize these: 2<sup>10</sup> ≈ 1 Thousand (1 KB), 2<sup>20</sup> ≈ 1 Million (1 MB), 2<sup>30</sup> ≈ 1 Billion (1 GB), 2<sup>40</sup> ≈ 1 Trillion (1 TB). These help you quickly convert between units during estimation.</p>
+        </div>
+        <div class="concept-card">
+          <h4>QPS Estimation</h4>
+          <p><strong>Daily Active Users (DAU) × actions per user / 86,400 seconds = QPS.</strong> If 10M users each make 5 requests/day: 10M × 5 / 86,400 ≈ 578 QPS. Peak is typically 2–3× average.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Storage Estimation</h4>
+          <p>Estimate per-record size × number of records × retention period. A tweet: ~250 bytes text + metadata ≈ 500 bytes. 500M tweets/day × 500 bytes = 250 GB/day ≈ 91 TB/year.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Bandwidth Estimation</h4>
+          <p>Storage per second × 8 bits = bandwidth needed. If you write 250 GB/day to storage: 250 GB / 86,400 ≈ 2.9 MB/s incoming write bandwidth. Read bandwidth is often 10–100× write for read-heavy systems.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>Rounding and approximation are fine — precision is not the goal, order of magnitude is</li>
+          <li>Write down your assumptions clearly before calculating</li>
+          <li>Memory is fast, disk is slow, network round trips across continents are very slow</li>
+          <li>Know your powers of two and common unit conversions</li>
+          <li>Always estimate peak QPS (2–3× average) for capacity planning</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Share estimation tips or common pitfalls from your interviews. <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 3: FRAMEWORK ==================== -->
+    <section id="framework" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">03</span>
+        <h2>A Framework for System Design Interviews</h2>
+      </div>
+      <p class="chapter-intro">System design interviews are open-ended by nature. Without a clear framework, it is easy to get lost or spend too much time on the wrong areas. A structured 4-step approach ensures you cover all bases, communicate effectively, and demonstrate the kind of systematic thinking that interviewers value.</p>
+
+      <div class="diagram-container">
+        <h3 class="diagram-title">The 4-Step Framework</h3>
+        <svg viewBox="0 0 900 200" class="arch-diagram" role="img" aria-label="4-step interview framework: Understand, Design, Deep Dive, Wrap Up">
+          <defs>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4A90D9"/></marker>
+          </defs>
+          <!-- Step 1 -->
+          <rect x="20" y="40" width="180" height="120" rx="12" fill="#4A90D9"/>
+          <text x="110" y="72" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Step 1</text>
+          <text x="110" y="92" text-anchor="middle" fill="#fff" font-size="12">Understand the</text>
+          <text x="110" y="108" text-anchor="middle" fill="#fff" font-size="12">Problem &amp; Scope</text>
+          <text x="110" y="140" text-anchor="middle" fill="#dbeafe" font-size="10">~5 min • Ask questions</text>
+          <!-- Arrow 1→2 -->
+          <line x1="200" y1="100" x2="235" y2="100" stroke="#4A90D9" stroke-width="3" marker-end="url(#arrowBlue)"/>
+          <!-- Step 2 -->
+          <rect x="240" y="40" width="180" height="120" rx="12" fill="#8E44AD"/>
+          <text x="330" y="72" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Step 2</text>
+          <text x="330" y="92" text-anchor="middle" fill="#fff" font-size="12">Propose High-Level</text>
+          <text x="330" y="108" text-anchor="middle" fill="#fff" font-size="12">Design</text>
+          <text x="330" y="140" text-anchor="middle" fill="#e8daef" font-size="10">~15 min • Draw diagrams</text>
+          <!-- Arrow 2→3 -->
+          <line x1="420" y1="100" x2="455" y2="100" stroke="#8E44AD" stroke-width="3" marker-end="url(#arrowBlue)"/>
+          <!-- Step 3 -->
+          <rect x="460" y="40" width="180" height="120" rx="12" fill="#27AE60"/>
+          <text x="550" y="72" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Step 3</text>
+          <text x="550" y="92" text-anchor="middle" fill="#fff" font-size="12">Deep Dive into</text>
+          <text x="550" y="108" text-anchor="middle" fill="#fff" font-size="12">Key Components</text>
+          <text x="550" y="140" text-anchor="middle" fill="#d5f5e3" font-size="10">~15 min • Trade-offs</text>
+          <!-- Arrow 3→4 -->
+          <line x1="640" y1="100" x2="675" y2="100" stroke="#27AE60" stroke-width="3" marker-end="url(#arrowBlue)"/>
+          <!-- Step 4 -->
+          <rect x="680" y="40" width="180" height="120" rx="12" fill="#E67E22"/>
+          <text x="770" y="72" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Step 4</text>
+          <text x="770" y="92" text-anchor="middle" fill="#fff" font-size="12">Wrap Up &amp;</text>
+          <text x="770" y="108" text-anchor="middle" fill="#fff" font-size="12">Discuss Extensions</text>
+          <text x="770" y="140" text-anchor="middle" fill="#fdebd0" font-size="10">~5 min • Scale &amp; edge cases</text>
+        </svg>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>Step 1: Understand Requirements</h4>
+          <p>Never jump into designing. Ask clarifying questions: What features are in scope? How many users? What's the read/write ratio? Are there latency requirements? This shows maturity and avoids wasted effort on wrong assumptions.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Step 2: High-Level Design</h4>
+          <p>Sketch the big picture on a whiteboard. Identify core components (client, API gateway, services, database, cache) and how they connect. Get interviewer buy-in before going deeper — this is collaborative, not a monologue.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Step 3: Deep Dive</h4>
+          <p>Pick 2–3 components that are most critical or interesting and design them in detail. Discuss trade-offs (SQL vs NoSQL, push vs pull, consistency vs availability). This is where you demonstrate depth and real-world experience.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Step 4: Wrap Up</h4>
+          <p>Summarize your design. Identify bottlenecks and how you'd address them. Discuss what you'd add with more time — monitoring, analytics, regional failover. Mention potential failure scenarios and error handling strategies.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>Never dive into a solution without first understanding the problem scope</li>
+          <li>Communicate constantly — think out loud, explain trade-offs</li>
+          <li>Get alignment with the interviewer at each step before moving forward</li>
+          <li>Focus on the most impactful components during the deep dive</li>
+          <li>Show awareness of production concerns: monitoring, error handling, scaling</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Share your interview framework tips. <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 4: RATE LIMITER ==================== -->
+    <section id="rate-limiter" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">04</span>
+        <h2>Designing a Rate Limiter</h2>
+      </div>
+      <p class="chapter-intro">A rate limiter controls the number of requests a client can send within a given time window. It protects services from abuse, prevents resource starvation, reduces cost, and mitigates denial-of-service attacks. Rate limiters are typically placed at the API gateway layer or implemented as middleware.</p>
+
+      <div class="diagram-container">
+        <h3 class="diagram-title">Rate Limiter Architecture</h3>
+        <svg viewBox="0 0 900 300" class="arch-diagram" role="img" aria-label="Rate limiter sitting between client and API servers with a rules engine and Redis counter store">
+          <defs>
+            <marker id="arrowG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#aaa"/></marker>
+          </defs>
+          <!-- Client -->
+          <rect x="20" y="120" width="100" height="50" rx="25" fill="#5D6D7E"/>
+          <text x="70" y="150" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Client</text>
+          <!-- Arrow -->
+          <line x1="120" y1="145" x2="200" y2="145" stroke="#aaa" stroke-width="2" marker-end="url(#arrowG2)"/>
+          <!-- Rate Limiter -->
+          <rect x="202" y="100" width="160" height="90" rx="10" fill="#E74C3C"/>
+          <text x="282" y="135" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Rate Limiter</text>
+          <text x="282" y="155" text-anchor="middle" fill="#fcd" font-size="11">Middleware</text>
+          <text x="282" y="175" text-anchor="middle" fill="#fcd" font-size="10">Check → Allow/Reject</text>
+          <!-- Arrow to servers -->
+          <line x1="362" y1="130" x2="460" y2="100" stroke="#aaa" stroke-width="2" marker-end="url(#arrowG2)"/>
+          <line x1="362" y1="155" x2="460" y2="180" stroke="#aaa" stroke-width="2" marker-end="url(#arrowG2)"/>
+          <!-- Allowed label -->
+          <text x="420" y="120" fill="#27AE60" font-size="10" font-weight="600">200 OK</text>
+          <!-- Rejected -->
+          <line x1="282" y1="190" x2="282" y2="250" stroke="#E74C3C" stroke-width="2" marker-end="url(#arrowG2)"/>
+          <rect x="222" y="252" width="120" height="36" rx="8" fill="#fce4ec"/>
+          <text x="282" y="275" text-anchor="middle" fill="#E74C3C" font-size="11" font-weight="600">429 Too Many</text>
+          <!-- API Server 1 -->
+          <rect x="462" y="75" width="120" height="46" rx="8" fill="#4A90D9"/>
+          <text x="522" y="103" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">API Server 1</text>
+          <!-- API Server 2 -->
+          <rect x="462" y="155" width="120" height="46" rx="8" fill="#4A90D9"/>
+          <text x="522" y="183" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">API Server 2</text>
+          <!-- Redis -->
+          <rect x="202" y="20" width="120" height="46" rx="8" fill="#F39C12"/>
+          <text x="262" y="48" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Redis Counters</text>
+          <line x1="282" y1="66" x2="282" y2="98" stroke="#F39C12" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowG2)"/>
+          <!-- Rules -->
+          <rect x="640" y="110" width="130" height="60" rx="8" fill="#85929E"/>
+          <text x="705" y="135" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Rules Engine</text>
+          <text x="705" y="153" text-anchor="middle" fill="#ddd" font-size="10">100 req/min/user</text>
+          <line x1="640" y1="140" x2="584" y2="140" stroke="#85929E" stroke-width="1.5" stroke-dasharray="4,3"/>
+        </svg>
+      </div>
+
+      <div class="collapsible-section">
+        <button class="collapsible-toggle" aria-expanded="false">
+          <span>Rate Limiting Algorithms Compared</span>
+          <span class="toggle-icon">+</span>
+        </button>
+        <div class="collapsible-content">
+          <div class="concepts-grid">
+            <div class="concept-card">
+              <h4>Token Bucket</h4>
+              <p>A bucket holds up to N tokens; tokens are added at a fixed rate. Each request consumes one token. If the bucket is empty, the request is rejected. <strong>Pros:</strong> allows short bursts, memory-efficient. <strong>Used by:</strong> AWS, Stripe.</p>
+            </div>
+            <div class="concept-card">
+              <h4>Leaking Bucket</h4>
+              <p>Requests enter a fixed-size queue and are processed at a constant rate. Overflow requests are dropped. <strong>Pros:</strong> smooth, steady output rate. <strong>Cons:</strong> burst of traffic fills queue with old requests; recent requests might be starved.</p>
+            </div>
+            <div class="concept-card">
+              <h4>Fixed Window Counter</h4>
+              <p>Time is divided into fixed windows (e.g., per minute). A counter tracks requests per window. When the counter exceeds the threshold, subsequent requests are dropped until the next window. <strong>Con:</strong> burst at window edges can exceed the intended limit.</p>
+            </div>
+            <div class="concept-card">
+              <h4>Sliding Window Log</h4>
+              <p>Keeps a log of all request timestamps. When a new request arrives, remove all entries older than the window, then count. Very accurate but uses more memory since it stores every timestamp.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>Rate limiters are critical for API security, cost control, and fairness</li>
+          <li>Token bucket is the most widely used algorithm (simple, allows bursts)</li>
+          <li>Use Redis for distributed rate limiting counters across multiple servers</li>
+          <li>Return HTTP 429 with Retry-After headers when requests are throttled</li>
+          <li>Consider rate limiting at multiple levels: user, IP, API endpoint</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Implemented a rate limiter in production? Share your experience. <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 5: CONSISTENT HASHING ==================== -->
+    <section id="consistent-hashing" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">05</span>
+        <h2>Consistent Hashing</h2>
+      </div>
+      <p class="chapter-intro">When distributing data across multiple servers, simple modular hashing (key % N) breaks badly when servers are added or removed — nearly all keys get remapped. Consistent hashing solves this by mapping both servers and keys onto a circular hash ring, minimizing the number of keys that need to move when the cluster changes.</p>
+
+      <div class="diagram-container">
+        <h3 class="diagram-title">The Hash Ring</h3>
+        <svg viewBox="0 0 500 500" class="arch-diagram" role="img" aria-label="Consistent hashing ring with servers and keys mapped around a circle">
+          <!-- Ring -->
+          <circle cx="250" cy="250" r="180" fill="none" stroke="var(--border)" stroke-width="3"/>
+          <!-- Server nodes on ring -->
+          <circle cx="250" cy="70" r="22" fill="#4A90D9"/><text x="250" y="75" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">S0</text>
+          <circle cx="430" cy="250" r="22" fill="#4A90D9"/><text x="430" y="255" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">S1</text>
+          <circle cx="250" cy="430" r="22" fill="#4A90D9"/><text x="250" y="435" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">S2</text>
+          <circle cx="70" cy="250" r="22" fill="#4A90D9"/><text x="70" y="255" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">S3</text>
+          <!-- Virtual nodes (smaller) -->
+          <circle cx="340" cy="98" r="12" fill="#8E44AD" opacity="0.7"/><text x="340" y="102" text-anchor="middle" fill="#fff" font-size="8">v0</text>
+          <circle cx="415" cy="370" r="12" fill="#8E44AD" opacity="0.7"/><text x="415" y="374" text-anchor="middle" fill="#fff" font-size="8">v1</text>
+          <circle cx="110" cy="130" r="12" fill="#8E44AD" opacity="0.7"/><text x="110" y="134" text-anchor="middle" fill="#fff" font-size="8">v3</text>
+          <circle cx="140" cy="390" r="12" fill="#8E44AD" opacity="0.7"/><text x="140" y="394" text-anchor="middle" fill="#fff" font-size="8">v2</text>
+          <!-- Keys -->
+          <circle cx="300" cy="78" r="8" fill="#E74C3C"/><text x="300" y="65" text-anchor="middle" fill="var(--text)" font-size="10">k1</text>
+          <circle cx="420" cy="310" r="8" fill="#E74C3C"/><text x="445" y="315" text-anchor="start" fill="var(--text)" font-size="10">k2</text>
+          <circle cx="170" cy="415" r="8" fill="#E74C3C"/><text x="170" y="445" text-anchor="middle" fill="var(--text)" font-size="10">k3</text>
+          <circle cx="80" cy="190" r="8" fill="#E74C3C"/><text x="55" y="190" text-anchor="end" fill="var(--text)" font-size="10">k4</text>
+          <!-- Clockwise arrows from keys to their servers -->
+          <path d="M 300 86 Q 280 90 265 78" fill="none" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#arrowG2)"/>
+          <!-- Direction arrow -->
+          <text x="330" y="170" fill="var(--text-muted)" font-size="11">clockwise →</text>
+          <path d="M 310 175 Q 360 175 380 200" fill="none" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3,2"/>
+          <!-- Legend -->
+          <rect x="20" y="470" width="12" height="12" rx="6" fill="#4A90D9"/><text x="38" y="481" fill="var(--text)" font-size="11">Physical Server</text>
+          <rect x="160" y="470" width="12" height="12" rx="6" fill="#8E44AD" opacity="0.7"/><text x="178" y="481" fill="var(--text)" font-size="11">Virtual Node</text>
+          <rect x="290" y="470" width="12" height="12" rx="6" fill="#E74C3C"/><text x="308" y="481" fill="var(--text)" font-size="11">Data Key</text>
+        </svg>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>How It Works</h4>
+          <p>Hash both server identifiers and data keys onto a circular space (0 to 2<sup>32</sup>-1). Each key is assigned to the first server encountered going clockwise on the ring. When a server is added or removed, only the keys between the affected server and its predecessor need to move.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Virtual Nodes</h4>
+          <p>Real-world servers have different capacities. Virtual nodes map each physical server to multiple points on the ring. A powerful server gets more virtual nodes, receiving a proportionally larger share of keys. This also smooths out distribution even when physical servers are few.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Why Not Simple Hashing?</h4>
+          <p>With <code>key % N</code>, adding or removing a server changes N, causing almost all keys to be remapped. Consistent hashing ensures that only <code>K/N</code> keys move on average (K = total keys, N = total servers).</p>
+        </div>
+        <div class="concept-card">
+          <h4>Real-World Usage</h4>
+          <p>Amazon DynamoDB uses consistent hashing for data partitioning. Apache Cassandra uses it for distributing data across a cluster. CDN systems use it to route requests to the nearest cache that holds the content.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>Consistent hashing minimizes key redistribution when the server pool changes</li>
+          <li>Virtual nodes solve the problem of uneven data distribution</li>
+          <li>Critical for distributed caches, databases, and load balancers</li>
+          <li>On average, only K/N keys need to move when a server is added/removed</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Share how consistent hashing is used in your stack. <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 6: KV STORE ==================== -->
+    <section id="kv-store" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">06</span>
+        <h2>Designing a Key-Value Store</h2>
+      </div>
+      <p class="chapter-intro">A key-value store is a non-relational database where each unique key maps to a value. Think of it as a giant distributed hash table. Designing one that is highly available, partition-tolerant, and scalable requires understanding the CAP theorem, data partitioning, replication, and conflict resolution strategies.</p>
+
+      <div class="diagram-container">
+        <h3 class="diagram-title">CAP Theorem</h3>
+        <svg viewBox="0 0 500 350" class="arch-diagram" role="img" aria-label="CAP theorem Venn diagram showing Consistency, Availability, and Partition Tolerance">
+          <!-- C circle -->
+          <circle cx="200" cy="150" r="110" fill="#4A90D9" opacity="0.25" stroke="#4A90D9" stroke-width="2"/>
+          <text x="155" y="90" fill="#4A90D9" font-size="15" font-weight="700">Consistency</text>
+          <!-- A circle -->
+          <circle cx="300" cy="150" r="110" fill="#27AE60" opacity="0.25" stroke="#27AE60" stroke-width="2"/>
+          <text x="305" y="90" fill="#27AE60" font-size="15" font-weight="700">Availability</text>
+          <!-- P circle -->
+          <circle cx="250" cy="240" r="110" fill="#E74C3C" opacity="0.25" stroke="#E74C3C" stroke-width="2"/>
+          <text x="195" y="330" fill="#E74C3C" font-size="15" font-weight="700">Partition Tolerance</text>
+          <!-- Labels inside intersections -->
+          <text x="250" y="145" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">CA</text>
+          <text x="250" y="160" text-anchor="middle" fill="var(--text-muted)" font-size="9">RDBMS</text>
+          <text x="195" y="210" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">CP</text>
+          <text x="195" y="225" text-anchor="middle" fill="var(--text-muted)" font-size="9">MongoDB</text>
+          <text x="305" y="210" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">AP</text>
+          <text x="305" y="225" text-anchor="middle" fill="var(--text-muted)" font-size="9">Cassandra</text>
+        </svg>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>CAP Theorem</h4>
+          <p>In a distributed system, you can only guarantee two of three: <strong>Consistency</strong> (every read returns the most recent write), <strong>Availability</strong> (every request gets a response), <strong>Partition tolerance</strong> (system works despite network partitions). Since partitions are inevitable, you choose between CP and AP.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Data Partitioning</h4>
+          <p>Use consistent hashing to distribute data across nodes. Each key is assigned to a node on the hash ring. This allows horizontal scaling — just add more nodes and a small fraction of keys redistribute automatically.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Replication</h4>
+          <p>Replicate each key to N successor nodes on the hash ring for durability and availability. Tunable consistency: with N replicas, require W writes and R reads to succeed (W + R > N for strong consistency, W + R ≤ N for eventual consistency).</p>
+        </div>
+        <div class="concept-card">
+          <h4>Conflict Resolution</h4>
+          <p>Use vector clocks to track causality between versions. When conflicts arise (concurrent writes to different replicas), the application or a merge function resolves them. Alternatively, last-write-wins (LWW) is simpler but can lose data.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>CAP theorem forces a trade-off between consistency and availability during partitions</li>
+          <li>Consistent hashing distributes and rebalances data across nodes efficiently</li>
+          <li>Tunable consistency (N, W, R) lets you balance durability, latency, and availability</li>
+          <li>Gossip protocol detects failures; Merkle trees detect and repair data inconsistencies</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Built or operated a distributed KV store? Share lessons learned. <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 7: ID GENERATOR ==================== -->
+    <section id="id-generator" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">07</span>
+        <h2>Designing a Unique ID Generator</h2>
+      </div>
+      <p class="chapter-intro">In distributed systems, auto-incrementing IDs from a single database won't scale. You need a strategy to generate globally unique IDs across many servers without coordination bottlenecks. The choice depends on your requirements for uniqueness, sortability, and throughput.</p>
+
+      <div class="diagram-container">
+        <h3 class="diagram-title">Snowflake ID Structure (64-bit)</h3>
+        <svg viewBox="0 0 800 140" class="arch-diagram" role="img" aria-label="64-bit Snowflake ID showing sign bit, timestamp, datacenter ID, machine ID, and sequence number">
+          <!-- Sign bit -->
+          <rect x="20" y="30" width="40" height="60" rx="4" fill="#85929E"/>
+          <text x="40" y="65" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">0</text>
+          <text x="40" y="110" text-anchor="middle" fill="var(--text-muted)" font-size="9">1 bit</text>
+          <text x="40" y="22" text-anchor="middle" fill="var(--text-muted)" font-size="9">Sign</text>
+          <!-- Timestamp -->
+          <rect x="65" y="30" width="320" height="60" rx="4" fill="#4A90D9"/>
+          <text x="225" y="65" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Timestamp (ms since epoch)</text>
+          <text x="225" y="110" text-anchor="middle" fill="var(--text-muted)" font-size="9">41 bits → ~69 years</text>
+          <!-- Datacenter -->
+          <rect x="390" y="30" width="110" height="60" rx="4" fill="#27AE60"/>
+          <text x="445" y="58" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Datacenter</text>
+          <text x="445" y="75" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">ID</text>
+          <text x="445" y="110" text-anchor="middle" fill="var(--text-muted)" font-size="9">5 bits → 32 DCs</text>
+          <!-- Machine -->
+          <rect x="505" y="30" width="110" height="60" rx="4" fill="#8E44AD"/>
+          <text x="560" y="58" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Machine</text>
+          <text x="560" y="75" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">ID</text>
+          <text x="560" y="110" text-anchor="middle" fill="var(--text-muted)" font-size="9">5 bits → 32 machines</text>
+          <!-- Sequence -->
+          <rect x="620" y="30" width="150" height="60" rx="4" fill="#E74C3C"/>
+          <text x="695" y="65" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Sequence #</text>
+          <text x="695" y="110" text-anchor="middle" fill="var(--text-muted)" font-size="9">12 bits → 4,096/ms</text>
+        </svg>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>UUID</h4>
+          <p>128-bit universally unique identifiers. Easy to generate independently on any server with no coordination. <strong>Cons:</strong> not sortable by time, 36 characters long, not ideal for database indexing.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Database Ticket Server</h4>
+          <p>A centralized server that issues sequential IDs using auto-increment. Simple and numeric. <strong>Cons:</strong> single point of failure. Can be mitigated with multiple ticket servers using different increments (odds/evens).</p>
+        </div>
+        <div class="concept-card">
+          <h4>Snowflake Approach</h4>
+          <p>A 64-bit ID composed of: timestamp (41 bits) + datacenter ID (5 bits) + machine ID (5 bits) + sequence number (12 bits). Time-sortable, compact, generates up to 4,096 IDs per millisecond per machine with no coordination needed.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Trade-off Summary</h4>
+          <p>Need simplicity? → UUID. Need strict ordering? → Ticket server. Need high throughput + time-sorting? → Snowflake. Each approach trades off uniqueness guarantees, sortability, size, and coordination overhead differently.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>Auto-increment doesn't work in distributed systems — you need a distributed ID strategy</li>
+          <li>Snowflake IDs are the industry standard for high-scale, time-sortable IDs</li>
+          <li>Clock synchronization (NTP) is critical for timestamp-based ID schemes</li>
+          <li>Choose based on your specific needs: sortability, size, throughput, simplicity</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">What ID generation strategy does your company use? <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 8: URL SHORTENER ==================== -->
+    <section id="url-shortener" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">08</span>
+        <h2>Designing a URL Shortener</h2>
+      </div>
+      <p class="chapter-intro">A URL shortener maps long URLs to short, unique aliases (e.g., tinyurl.com/abc123). It is a deceptively simple system with interesting design considerations around hashing, encoding, redirection semantics, and read-heavy workloads. A great introductory system design problem.</p>
+
+      <div class="diagram-container">
+        <h3 class="diagram-title">URL Shortener Architecture</h3>
+        <svg viewBox="0 0 900 280" class="arch-diagram" role="img" aria-label="URL shortener system with write path and read path">
+          <defs><marker id="aG3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#aaa"/></marker></defs>
+          <!-- Write Path Label -->
+          <text x="20" y="25" fill="#4A90D9" font-size="13" font-weight="700">Write Path (shorten)</text>
+          <!-- Client -->
+          <rect x="20" y="40" width="90" height="44" rx="22" fill="#5D6D7E"/>
+          <text x="65" y="67" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Client</text>
+          <line x1="110" y1="62" x2="170" y2="62" stroke="#aaa" stroke-width="2" marker-end="url(#aG3)"/>
+          <text x="140" y="55" text-anchor="middle" fill="var(--text-muted)" font-size="9">POST /shorten</text>
+          <!-- API -->
+          <rect x="172" y="40" width="120" height="44" rx="8" fill="#4A90D9"/>
+          <text x="232" y="67" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">API Server</text>
+          <line x1="292" y1="62" x2="370" y2="62" stroke="#aaa" stroke-width="2" marker-end="url(#aG3)"/>
+          <!-- ID Generator -->
+          <rect x="372" y="40" width="130" height="44" rx="8" fill="#8E44AD"/>
+          <text x="437" y="60" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">ID Generator</text>
+          <text x="437" y="74" text-anchor="middle" fill="#ddd" font-size="9">→ Base62 encode</text>
+          <line x1="502" y1="62" x2="570" y2="62" stroke="#aaa" stroke-width="2" marker-end="url(#aG3)"/>
+          <!-- DB -->
+          <rect x="572" y="40" width="110" height="44" rx="8" fill="#27AE60"/>
+          <text x="627" y="60" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Database</text>
+          <text x="627" y="74" text-anchor="middle" fill="#ddd" font-size="9">short→long map</text>
+
+          <!-- Read Path Label -->
+          <text x="20" y="145" fill="#27AE60" font-size="13" font-weight="700">Read Path (redirect)</text>
+          <!-- Client 2 -->
+          <rect x="20" y="160" width="90" height="44" rx="22" fill="#5D6D7E"/>
+          <text x="65" y="187" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Client</text>
+          <line x1="110" y1="182" x2="170" y2="182" stroke="#aaa" stroke-width="2" marker-end="url(#aG3)"/>
+          <text x="140" y="175" text-anchor="middle" fill="var(--text-muted)" font-size="9">GET /abc123</text>
+          <!-- API 2 -->
+          <rect x="172" y="160" width="120" height="44" rx="8" fill="#4A90D9"/>
+          <text x="232" y="187" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">API Server</text>
+          <line x1="292" y1="182" x2="370" y2="182" stroke="#aaa" stroke-width="2" marker-end="url(#aG3)"/>
+          <!-- Cache -->
+          <rect x="372" y="160" width="120" height="44" rx="8" fill="#F39C12"/>
+          <text x="432" y="187" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Cache</text>
+          <!-- Cache miss -->
+          <line x1="492" y1="182" x2="570" y2="182" stroke="#F39C12" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#aG3)"/>
+          <text x="530" y="175" fill="var(--text-muted)" font-size="9">miss</text>
+          <!-- DB 2 -->
+          <rect x="572" y="160" width="110" height="44" rx="8" fill="#27AE60"/>
+          <text x="627" y="187" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Database</text>
+          <!-- Redirect back -->
+          <line x1="232" y1="204" x2="232" y2="245" stroke="#27AE60" stroke-width="2" marker-end="url(#aG3)"/>
+          <rect x="172" y="247" width="120" height="30" rx="6" fill="#d5f5e3"/>
+          <text x="232" y="267" text-anchor="middle" fill="#27AE60" font-size="11" font-weight="600">301/302 Redirect</text>
+        </svg>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>Base62 Encoding</h4>
+          <p>Convert a numeric ID to a short string using characters [a-zA-Z0-9] (62 possible chars). A 7-character string supports 62<sup>7</sup> ≈ 3.5 trillion unique URLs — more than enough for most use cases.</p>
+        </div>
+        <div class="concept-card">
+          <h4>301 vs 302 Redirects</h4>
+          <p><strong>301 (Permanent):</strong> Browser caches the redirect. Reduces server load but you lose analytics tracking.<br><strong>302 (Temporary):</strong> Every request hits your server. Better for analytics and click tracking.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Hash Collision Handling</h4>
+          <p>If using a hash function (MD5, SHA-256) and taking the first 7 chars, collisions can occur. Handle by appending a predefined string and rehashing, or by checking the database and retrying with a different seed.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Read-Heavy Optimization</h4>
+          <p>URL shorteners are extremely read-heavy (100:1 read/write ratio). A cache layer (Redis/Memcached) between the API and database absorbs the majority of redirect lookups, dramatically reducing database load.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>Base62 encoding of a unique ID is the simplest, collision-free approach</li>
+          <li>Cache aggressively — redirect lookups are highly cacheable</li>
+          <li>Choose 301 vs 302 based on whether you need analytics</li>
+          <li>Design for read-heavy workloads with cache + read replicas</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Built a URL shortener? Share your architecture. <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 9: WEB CRAWLER ==================== -->
+    <section id="web-crawler" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">09</span>
+        <h2>Designing a Web Crawler</h2>
+      </div>
+      <p class="chapter-intro">A web crawler systematically browses the internet to discover and download web pages for indexing, data mining, or archiving. Designing one at scale involves managing a massive URL frontier, being polite to web servers, handling duplicate content, and distributing work across many crawling nodes.</p>
+
+      <div class="diagram-container">
+        <h3 class="diagram-title">Web Crawler Pipeline</h3>
+        <svg viewBox="0 0 900 240" class="arch-diagram" role="img" aria-label="Web crawler pipeline: seed URLs, URL frontier, fetcher, content parser, dedup, URL extractor, storage">
+          <defs><marker id="aG4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#aaa"/></marker></defs>
+          <!-- Seed URLs -->
+          <rect x="10" y="80" width="100" height="46" rx="8" fill="#85929E"/>
+          <text x="60" y="108" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Seed URLs</text>
+          <line x1="110" y1="103" x2="140" y2="103" stroke="#aaa" stroke-width="2" marker-end="url(#aG4)"/>
+          <!-- URL Frontier -->
+          <rect x="142" y="70" width="120" height="66" rx="8" fill="#E74C3C"/>
+          <text x="202" y="97" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">URL Frontier</text>
+          <text x="202" y="115" text-anchor="middle" fill="#fdd" font-size="9">Priority Queue</text>
+          <text x="202" y="128" text-anchor="middle" fill="#fdd" font-size="9">+ Politeness</text>
+          <line x1="262" y1="103" x2="300" y2="103" stroke="#aaa" stroke-width="2" marker-end="url(#aG4)"/>
+          <!-- HTML Fetcher -->
+          <rect x="302" y="80" width="110" height="46" rx="8" fill="#4A90D9"/>
+          <text x="357" y="108" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">HTML Fetcher</text>
+          <line x1="412" y1="103" x2="450" y2="103" stroke="#aaa" stroke-width="2" marker-end="url(#aG4)"/>
+          <!-- Content Parser -->
+          <rect x="452" y="80" width="120" height="46" rx="8" fill="#27AE60"/>
+          <text x="512" y="100" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Content Parser</text>
+          <text x="512" y="116" text-anchor="middle" fill="#ddd" font-size="9">+ Dedup Check</text>
+          <line x1="572" y1="103" x2="610" y2="103" stroke="#aaa" stroke-width="2" marker-end="url(#aG4)"/>
+          <!-- Content Storage -->
+          <rect x="612" y="80" width="110" height="46" rx="8" fill="#27AE60"/>
+          <text x="667" y="108" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Storage</text>
+          <!-- URL Extractor (below) -->
+          <line x1="512" y1="126" x2="512" y2="165" stroke="#aaa" stroke-width="2" marker-end="url(#aG4)"/>
+          <rect x="452" y="167" width="120" height="46" rx="8" fill="#8E44AD"/>
+          <text x="512" y="195" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">URL Extractor</text>
+          <!-- URL Filter -->
+          <line x1="452" y1="190" x2="360" y2="190" stroke="#aaa" stroke-width="2" marker-end="url(#aG4)"/>
+          <rect x="252" y="167" width="110" height="46" rx="8" fill="#F39C12"/>
+          <text x="307" y="188" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">URL Filter</text>
+          <text x="307" y="203" text-anchor="middle" fill="#fff" font-size="9">+ Seen Check</text>
+          <!-- Back to frontier -->
+          <line x1="252" y1="190" x2="202" y2="190" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG4)"/>
+          <line x1="202" y1="190" x2="202" y2="140" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG4)"/>
+          <text x="220" y="160" fill="var(--text-muted)" font-size="8">loop</text>
+        </svg>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>URL Frontier</h4>
+          <p>A priority queue that manages which URLs to crawl next. It enforces <strong>politeness</strong> (don't overwhelm a single domain) and <strong>priority</strong> (crawl important pages first). Separate queues per domain ensure crawl delays are respected.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Content Deduplication</h4>
+          <p>Many pages have identical or near-identical content. Use hashing (MD5, SimHash) to detect duplicates. Comparing full page content is expensive — comparing short fingerprints is fast and memory-efficient.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Robots.txt & Politeness</h4>
+          <p>Always check robots.txt before crawling a domain. Introduce delays between requests to the same host. A well-behaved crawler respects rate limits, avoids peak hours, and identifies itself with a proper User-Agent string.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Distributed Crawling</h4>
+          <p>Partition URLs across multiple crawler nodes by domain or URL hash. Each node independently fetches, parses, and discovers new URLs. A central coordination service (or consistent hashing) ensures no URL is crawled by two nodes.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>BFS is the standard traversal strategy for web crawling</li>
+          <li>The URL frontier manages priority, politeness, and freshness</li>
+          <li>Content deduplication saves storage and avoids duplicate processing</li>
+          <li>Respect robots.txt and implement polite crawling</li>
+          <li>Distribute work across nodes using URL/domain partitioning</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Experience building crawlers? Share tips. <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 10: NOTIFICATIONS ==================== -->
+    <section id="notifications" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">10</span>
+        <h2>Designing a Notification System</h2>
+      </div>
+      <p class="chapter-intro">A notification system delivers timely information to users through multiple channels — push notifications, SMS, and email. It must handle millions of messages, integrate with third-party providers, manage user preferences, and guarantee delivery through retry mechanisms.</p>
+
+      <div class="diagram-container">
+        <h3 class="diagram-title">Multi-Channel Notification Architecture</h3>
+        <svg viewBox="0 0 900 300" class="arch-diagram" role="img" aria-label="Notification system with services, queue, and multiple delivery channels">
+          <defs><marker id="aG5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#aaa"/></marker></defs>
+          <!-- Services -->
+          <rect x="20" y="80" width="110" height="40" rx="8" fill="#4A90D9"/><text x="75" y="105" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Service A</text>
+          <rect x="20" y="130" width="110" height="40" rx="8" fill="#4A90D9"/><text x="75" y="155" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Service B</text>
+          <rect x="20" y="180" width="110" height="40" rx="8" fill="#4A90D9"/><text x="75" y="205" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Service C</text>
+          <!-- Notification Service -->
+          <line x1="130" y1="100" x2="190" y2="150" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG5)"/>
+          <line x1="130" y1="150" x2="190" y2="150" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG5)"/>
+          <line x1="130" y1="200" x2="190" y2="150" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG5)"/>
+          <rect x="192" y="115" width="140" height="70" rx="10" fill="#8E44AD"/>
+          <text x="262" y="145" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Notification</text>
+          <text x="262" y="163" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Service</text>
+          <!-- Queues -->
+          <line x1="332" y1="130" x2="390" y2="80" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG5)"/>
+          <line x1="332" y1="150" x2="390" y2="150" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG5)"/>
+          <line x1="332" y1="170" x2="390" y2="220" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG5)"/>
+          <rect x="392" y="58" width="110" height="40" rx="6" fill="#E74C3C"/><text x="447" y="83" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">Push Queue</text>
+          <rect x="392" y="128" width="110" height="40" rx="6" fill="#E74C3C"/><text x="447" y="153" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">SMS Queue</text>
+          <rect x="392" y="198" width="110" height="40" rx="6" fill="#E74C3C"/><text x="447" y="223" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">Email Queue</text>
+          <!-- Workers -->
+          <line x1="502" y1="78" x2="560" y2="78" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG5)"/>
+          <line x1="502" y1="148" x2="560" y2="148" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG5)"/>
+          <line x1="502" y1="218" x2="560" y2="218" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG5)"/>
+          <rect x="562" y="58" width="100" height="40" rx="6" fill="#5D6D7E"/><text x="612" y="83" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">Push Workers</text>
+          <rect x="562" y="128" width="100" height="40" rx="6" fill="#5D6D7E"/><text x="612" y="153" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">SMS Workers</text>
+          <rect x="562" y="198" width="100" height="40" rx="6" fill="#5D6D7E"/><text x="612" y="223" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">Email Workers</text>
+          <!-- 3rd party -->
+          <line x1="662" y1="78" x2="720" y2="78" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG5)"/>
+          <line x1="662" y1="148" x2="720" y2="148" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG5)"/>
+          <line x1="662" y1="218" x2="720" y2="218" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG5)"/>
+          <rect x="722" y="58" width="100" height="40" rx="6" fill="#F39C12"/><text x="772" y="83" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">APNs / FCM</text>
+          <rect x="722" y="128" width="100" height="40" rx="6" fill="#F39C12"/><text x="772" y="153" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">Twilio</text>
+          <rect x="722" y="198" width="100" height="40" rx="6" fill="#F39C12"/><text x="772" y="223" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">SendGrid</text>
+        </svg>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>Per-Channel Queues</h4>
+          <p>Separate message queues for each channel (push, SMS, email) allow independent scaling. If email is slow, it doesn't block push notifications. Each queue has dedicated worker pools that process at their own rate.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Reliability & Retry</h4>
+          <p>Notifications can fail (device offline, carrier issues). Implement retry with exponential backoff. Use a dedicated retry queue for failed deliveries. Log every attempt for debugging and maintain an event history.</p>
+        </div>
+        <div class="concept-card">
+          <h4>User Preferences</h4>
+          <p>Users should control what notifications they receive and through which channels. Store preferences in a database and check them before queuing any notification. Include opt-out/unsubscribe in every message.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Rate Limiting</h4>
+          <p>Limit how many notifications a user receives within a time window. Nobody wants 50 push notifications in an hour. Rate limiting protects user experience and prevents notification fatigue.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>Use separate queues per notification channel for independent scaling</li>
+          <li>Integrate with third-party providers (APNs, FCM, Twilio, SendGrid)</li>
+          <li>Implement retry with exponential backoff for reliability</li>
+          <li>Respect user preferences and apply rate limiting</li>
+          <li>Deduplicate notifications to prevent sending the same message twice</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Designed a notification system at scale? <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 11: NEWS FEED ==================== -->
+    <section id="news-feed" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">11</span>
+        <h2>Designing a News Feed System</h2>
+      </div>
+      <p class="chapter-intro">A news feed displays a personalized, reverse-chronological stream of updates from users you follow. The core challenge is the fanout problem: when a user with millions of followers posts, how do you deliver that content to everyone's feed efficiently?</p>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>Fanout on Write (Push Model)</h4>
+          <p>When a user posts, immediately write the post to all followers' feed caches. <strong>Pros:</strong> Fast read (feed is pre-computed). <strong>Cons:</strong> Slow writes for users with millions of followers (celebrity problem). Wastes resources for inactive followers.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Fanout on Read (Pull Model)</h4>
+          <p>Feed is built on demand when a user requests it — query all followed users' posts and merge/sort. <strong>Pros:</strong> No wasted writes. <strong>Cons:</strong> Slow reads, especially with many followees. Requires merging and sorting at read time.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Hybrid Approach</h4>
+          <p>Use push for regular users (fast reads, manageable fanout). Use pull for celebrities (avoid massive write amplification). This is the strategy used by most production systems — push for the 99%, pull for the top 1%.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Feed Cache</h4>
+          <p>Store pre-computed feeds in an in-memory cache (Redis) as a sorted list of post IDs. Limit feed length (e.g., last 1000 items). Older items are fetched from the database only when the user scrolls far back.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>The hybrid fanout model is the industry standard for news feeds at scale</li>
+          <li>Pre-compute feeds for regular users, compute on-demand for celebrity followers</li>
+          <li>Cache feeds in memory for sub-millisecond read latency</li>
+          <li>Separate the feed publishing pipeline from the feed retrieval pipeline</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Built a feed system? Share the trade-offs you faced. <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 12: CHAT SYSTEM ==================== -->
+    <section id="chat-system" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">12</span>
+        <h2>Designing a Chat System</h2>
+      </div>
+      <p class="chapter-intro">A real-time chat system supports 1-on-1 messaging, group chats, and online presence indicators. The key technical challenge is maintaining persistent, bidirectional connections for real-time delivery while ensuring messages are stored durably and synced across devices.</p>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>WebSocket</h4>
+          <p>WebSocket provides full-duplex, persistent connections between client and server. Unlike HTTP polling, the server can push messages to clients instantly. Each user maintains a WebSocket connection to a chat server.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Message Sync</h4>
+          <p>Each message gets a monotonically increasing sequence ID per chat. Clients track the last-seen sequence ID and request only newer messages on reconnect. This ensures no messages are missed even after network interruptions.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Online Presence</h4>
+          <p>Track user online/offline status using a heartbeat mechanism. Clients send heartbeats every few seconds. If no heartbeat is received within a timeout, the user is marked offline. Presence updates are fanned out to friends.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Group Chat</h4>
+          <p>For small groups (&lt;500 members), fan out messages to each member's message queue. For large groups (broadcast channels), use a pull model where members fetch messages. Store group metadata, membership, and messages separately.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>WebSocket is the standard for real-time bidirectional messaging</li>
+          <li>Use a per-user message queue or inbox for reliable delivery</li>
+          <li>Sequence IDs enable gap-free message synchronization</li>
+          <li>Key-value stores are well-suited for chat message storage (write-heavy, recent-read-heavy)</li>
+          <li>Presence is managed via heartbeats with a grace period for flaky connections</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Experience with real-time messaging? <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 13: AUTOCOMPLETE ==================== -->
+    <section id="autocomplete" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">13</span>
+        <h2>Designing Search Autocomplete</h2>
+      </div>
+      <p class="chapter-intro">Search autocomplete (typeahead) suggests completions as the user types. It must return the top-K most popular completions for a given prefix within milliseconds. The key data structure is the Trie, combined with a data-gathering pipeline that tracks query frequencies.</p>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>Trie Data Structure</h4>
+          <p>A Trie (prefix tree) stores strings character by character. Each node represents a prefix. To find suggestions for "app", traverse to node 'a' → 'p' → 'p', then collect all descendants. Store the top-K queries at each node to avoid scanning all descendants at query time.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Data Gathering Service</h4>
+          <p>A separate pipeline aggregates search queries periodically. Raw query logs are processed (MapReduce, Spark) to compute frequencies. The aggregated data is used to rebuild or update the Trie. This happens offline — never update the Trie in the real-time serving path.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Serving Path</h4>
+          <p>The serving layer is a simple prefix lookup. Client sends prefix → server traverses the Trie → returns cached top-K results. The entire Trie fits in memory for typical datasets. Browser-side caching prevents redundant requests for the same prefix.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Scaling</h4>
+          <p>Shard the Trie by first character (a-z across 26 shards) or by query volume for hot prefixes. Replicate across regions. Use CDN or edge caching for the most popular prefixes. Filter offensive or inappropriate suggestions before serving.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>Tries with pre-computed top-K at each node enable millisecond lookups</li>
+          <li>Separate the data collection/aggregation pipeline from the serving path</li>
+          <li>Cache aggressively — autocomplete results are highly cacheable</li>
+          <li>Client-side debouncing reduces server load (wait ~100ms between keystrokes)</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Built an autocomplete system? <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 14: VIDEO PLATFORM ==================== -->
+    <section id="video-platform" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">14</span>
+        <h2>Designing a Video Streaming Platform</h2>
+      </div>
+      <p class="chapter-intro">A video platform like YouTube handles massive volumes of video uploads and streams content to billions of users. The architecture centers around two distinct pipelines: the video upload and processing pipeline, and the video streaming/delivery pipeline.</p>
+
+      <div class="diagram-container">
+        <h3 class="diagram-title">Video Upload & Streaming Pipeline</h3>
+        <svg viewBox="0 0 900 280" class="arch-diagram" role="img" aria-label="Video upload pipeline: client uploads to storage, transcoding workers encode multiple formats, CDN delivers to viewers">
+          <defs><marker id="aG6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#aaa"/></marker></defs>
+          <!-- Upload path -->
+          <text x="20" y="25" fill="#4A90D9" font-size="13" font-weight="700">Upload Pipeline</text>
+          <rect x="20" y="40" width="90" height="40" rx="20" fill="#5D6D7E"/><text x="65" y="65" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Creator</text>
+          <line x1="110" y1="60" x2="145" y2="60" stroke="#aaa" stroke-width="2" marker-end="url(#aG6)"/>
+          <rect x="147" y="40" width="110" height="40" rx="8" fill="#4A90D9"/><text x="202" y="65" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">API Server</text>
+          <line x1="257" y1="60" x2="295" y2="60" stroke="#aaa" stroke-width="2" marker-end="url(#aG6)"/>
+          <rect x="297" y="40" width="110" height="40" rx="8" fill="#27AE60"/><text x="352" y="65" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Raw Storage</text>
+          <line x1="407" y1="60" x2="445" y2="60" stroke="#aaa" stroke-width="2" marker-end="url(#aG6)"/>
+          <rect x="447" y="35" width="130" height="50" rx="8" fill="#E74C3C"/><text x="512" y="57" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">Transcoding</text><text x="512" y="72" text-anchor="middle" fill="#fdd" font-size="9">Workers (Queue)</text>
+          <line x1="577" y1="60" x2="615" y2="60" stroke="#aaa" stroke-width="2" marker-end="url(#aG6)"/>
+          <rect x="617" y="35" width="120" height="50" rx="8" fill="#F39C12"/>
+          <text x="677" y="57" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">Encoded</text>
+          <text x="677" y="72" text-anchor="middle" fill="#fff" font-size="9">360p/720p/1080p/4K</text>
+          <!-- Stream path -->
+          <text x="20" y="140" fill="#27AE60" font-size="13" font-weight="700">Streaming Pipeline</text>
+          <rect x="20" y="155" width="90" height="40" rx="20" fill="#5D6D7E"/><text x="65" y="180" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Viewer</text>
+          <line x1="110" y1="175" x2="215" y2="175" stroke="#aaa" stroke-width="2" marker-end="url(#aG6)"/>
+          <rect x="217" y="155" width="110" height="40" rx="8" fill="#F39C12"/><text x="272" y="180" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">CDN Edge</text>
+          <line x1="327" y1="175" x2="365" y2="175" stroke="#F39C12" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#aG6)"/>
+          <text x="346" y="168" fill="var(--text-muted)" font-size="9">miss</text>
+          <rect x="367" y="155" width="110" height="40" rx="8" fill="#27AE60"/><text x="422" y="180" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Origin</text>
+          <!-- Metadata path -->
+          <text x="20" y="240" fill="#8E44AD" font-size="13" font-weight="700">Metadata</text>
+          <rect x="217" y="225" width="110" height="40" rx="8" fill="#8E44AD"/><text x="272" y="250" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">Metadata DB</text>
+          <rect x="367" y="225" width="110" height="40" rx="8" fill="#F39C12"/><text x="422" y="250" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">Cache</text>
+          <line x1="327" y1="245" x2="365" y2="245" stroke="#aaa" stroke-width="1.5" marker-end="url(#aG6)"/>
+        </svg>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>Video Transcoding</h4>
+          <p>Raw video must be encoded into multiple formats (H.264, VP9) and resolutions (360p, 720p, 1080p, 4K) using a DAG (directed acyclic graph) task pipeline. Each task — video splitting, encoding, thumbnail generation, watermarking — runs as a separate worker.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Adaptive Bitrate Streaming</h4>
+          <p>Protocols like HLS and DASH split video into small chunks (2–10 seconds). The client dynamically requests higher or lower quality chunks based on network conditions. This provides smooth playback without buffering.</p>
+        </div>
+        <div class="concept-card">
+          <h4>CDN for Video Delivery</h4>
+          <p>Popular videos are cached at CDN edge nodes worldwide. Long-tail (rarely accessed) videos are served from origin. This split optimizes both cost and latency — you don't want to pay CDN prices for content nobody watches.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Pre-signed Upload URLs</h4>
+          <p>Clients upload directly to cloud storage (S3) using pre-signed URLs, bypassing the API server entirely. This offloads bandwidth from your servers and lets cloud providers handle large file transfers efficiently.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>Separate the upload/processing pipeline from the streaming pipeline</li>
+          <li>Transcode into multiple resolutions and use adaptive bitrate streaming</li>
+          <li>CDN is critical for video delivery — cache popular content at the edge</li>
+          <li>Use pre-signed URLs for direct-to-storage uploads</li>
+          <li>DAG-based task pipelines parallelize video processing efficiently</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Worked on video infrastructure? <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 15: CLOUD STORAGE ==================== -->
+    <section id="cloud-storage" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">15</span>
+        <h2>Designing Cloud Storage</h2>
+      </div>
+      <p class="chapter-intro">Cloud storage services like Google Drive or Dropbox synchronize files across multiple devices, handle concurrent edits, detect conflicts, and optimize bandwidth through deduplication and delta sync. The key challenges are reliable sync, conflict resolution, and efficient transfer.</p>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>Block-Level Storage</h4>
+          <p>Files are split into fixed-size blocks (e.g., 4 MB). Only modified blocks are uploaded during a sync — not the entire file. This dramatically reduces bandwidth for large files where only a small section changed.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Deduplication</h4>
+          <p>Hash each block (SHA-256). If a block with the same hash already exists in storage, skip uploading it. This saves storage when multiple users have identical files or file fragments.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Conflict Resolution</h4>
+          <p>When two users edit the same file simultaneously on different devices, a conflict occurs. The first to sync wins; the second receives a conflict notification and must manually merge changes. Version history allows recovery.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Sync Notifications</h4>
+          <p>When a file is modified, the notification service alerts all other connected clients via long polling or WebSocket. Clients then pull only the changed blocks. This ensures near-real-time sync across devices.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>Block-level chunking + delta sync minimizes bandwidth usage</li>
+          <li>Content-based hashing enables deduplication across users</li>
+          <li>Version history and conflict detection are essential for collaborative editing</li>
+          <li>Use a metadata database (SQL) for file structure + object storage (S3) for blocks</li>
+          <li>Notification service keeps all clients in sync in near-real-time</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Built a sync engine or storage system? <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 16: KEEP LEARNING ==================== -->
+    <section id="keep-learning" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">16</span>
+        <h2>Keep Learning</h2>
+      </div>
+      <p class="chapter-intro">System design is a vast, evolving field. The patterns covered here are foundational, but real-world systems combine, adapt, and extend them in countless ways. The best way to improve is to study real systems, practice designing, and learn from the engineering blogs of companies operating at massive scale.</p>
+
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <h4>Study Real Architectures</h4>
+          <p>Read engineering blogs from companies like Netflix, Uber, Meta, Google, Amazon, Stripe, and Airbnb. They openly share how they solve hard distributed systems problems at scale — from their own experience, not textbooks.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Open-Source Systems</h4>
+          <p>Study the source code and design docs of systems like Apache Kafka, Redis, Cassandra, Kubernetes, and Elasticsearch. Understanding how these tools work under the hood makes you a far better system designer.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Practice Regularly</h4>
+          <p>Pick a system you use daily (Instagram, Uber, Slack) and design it from scratch. Time yourself. Practice explaining your design out loud. The more you practice, the more fluent your design thinking becomes.</p>
+        </div>
+        <div class="concept-card">
+          <h4>Contribute Here</h4>
+          <p>This guide is open-source and community-driven. If you've designed a system in an interview or production, add your use case, diagrams, or insights. Together, we build a better resource for everyone.</p>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <h3>Recommended Resources</h3>
+        <ul>
+          <li><strong>Engineering Blogs:</strong> Netflix Tech Blog, Uber Engineering, Meta Engineering, AWS Architecture Blog</li>
+          <li><strong>Papers:</strong> Google MapReduce, Google File System, Amazon Dynamo, Facebook TAO</li>
+          <li><strong>Open Source:</strong> Apache Kafka, Redis, Cassandra, etcd, CockroachDB</li>
+          <li><strong>Practice:</strong> Design one system per week, explain it to someone, iterate</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Share your favorite learning resources or interview experiences. <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <p>Built for the community, by the community. <a href="CONTRIBUTING.md">Contribute a use case</a> | <a href="https://github.com">View on GitHub</a></p>
+    <p class="footer-note">All content is original. System design concepts are general engineering knowledge presented with fresh explanations and diagrams.</p>
+  </footer>
+
+</div><!-- /.main-wrapper -->
+
+<div id="overlay" class="overlay"></div>
+<script src="app.js"></script>
+</body>
+</html>
