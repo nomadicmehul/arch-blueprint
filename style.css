@@ -1295,6 +1295,50 @@ code {
   color: #fff;
 }
 
+/* Paginated chapters: show one chapter "page" at a time (JS adds .paginated).
+   Without JS, all chapters remain visible (graceful fallback). */
+body.paginated .chapter {
+  display: none;
+}
+body.paginated .chapter.chapter-visible {
+  display: block;
+}
+
+/* Chevron toggle for expanding a chapter's sections */
+.nav-list li {
+  position: relative;
+}
+.nav-link {
+  padding-right: 42px;
+}
+.subnav-toggle {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--sidebar-text);
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0;
+  transition: background 0.2s, color 0.2s;
+}
+.subnav-toggle:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+.subnav-toggle svg {
+  transition: transform 0.25s ease;
+}
+.subnav-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
 /* Sidebar sub-navigation (jump within a chapter) */
 .subnav {
   list-style: none;
