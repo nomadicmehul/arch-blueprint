@@ -1240,6 +1240,173 @@ code {
   }
 }
 
+/* ===========================
+   Navigation & Reading Aids
+   =========================== */
+
+/* Reading progress bar */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: transparent;
+  z-index: 200;
+  pointer-events: none;
+}
+.reading-progress-bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), #a78bfa);
+  transition: width 0.1s linear;
+}
+
+/* Back-to-top button */
+.back-to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--accent);
+  box-shadow: var(--card-hover-shadow);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s, background 0.2s, color 0.2s;
+  z-index: 120;
+}
+.back-to-top.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.back-to-top:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Sidebar sub-navigation (jump within a chapter) */
+.subnav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  background: rgba(0, 0, 0, 0.14);
+}
+.subnav.open {
+  max-height: 1200px;
+}
+.subnav-link {
+  display: block;
+  padding: 7px 20px 7px 46px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--sidebar-text);
+  border-left: 3px solid transparent;
+  opacity: 0.85;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+.subnav-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+  text-decoration: none;
+}
+.subnav-link.active {
+  color: #fff;
+  border-left-color: var(--sidebar-active);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Prev / Next chapter navigation */
+.chapter-nav {
+  display: flex;
+  gap: 16px;
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px dashed var(--border);
+}
+.chapter-nav a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-card);
+  box-shadow: var(--card-shadow);
+  transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+  color: var(--text);
+}
+.chapter-nav a:hover {
+  box-shadow: var(--card-hover-shadow);
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  text-decoration: none;
+}
+.chapter-nav .cn-next {
+  text-align: right;
+  align-items: flex-end;
+}
+.cn-dir {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+}
+.cn-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Clickable heading anchors */
+.chapter h2,
+.chapter h3 {
+  scroll-margin-top: 72px;
+}
+.heading-anchor {
+  opacity: 0;
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--text-muted);
+  transition: opacity 0.15s, color 0.15s;
+  text-decoration: none;
+}
+.chapter h2:hover .heading-anchor,
+.chapter h3:hover .heading-anchor {
+  opacity: 0.6;
+}
+.heading-anchor:hover {
+  opacity: 1 !important;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .chapter-nav {
+    flex-direction: column;
+  }
+  .back-to-top {
+    right: 16px;
+    bottom: 16px;
+  }
+  .heading-anchor { display: none; }
+}
+
 /* === Print styles === */
 @media print {
   .sidebar, .topbar, .overlay, .hero-cta, .community-notes {

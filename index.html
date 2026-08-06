@@ -10,6 +10,9 @@
 </head>
 <body>
 
+<!-- ===== READING PROGRESS ===== -->
+<div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar" class="reading-progress-bar"></span></div>
+
 <!-- ===== SIDEBAR ===== -->
 <nav id="sidebar" class="sidebar" aria-label="Chapter navigation">
   <div class="sidebar-header">
@@ -4939,6 +4942,9 @@ function syncFileToCloud(localFile, serverMetadata) {
 </div><!-- /.main-wrapper -->
 
 <div id="overlay" class="overlay"></div>
+<button id="back-to-top" class="back-to-top" aria-label="Back to top" title="Back to top">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
 <script src="app.js"></script>
 </body>
 </html>
