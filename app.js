@@ -200,4 +200,24 @@
     barObserver.observe(bar);
   });
 
+  // --- Scroll-reveal for progression steps (skipped if user prefers reduced motion) ---
+  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var steps = document.querySelectorAll('.diagram-step');
+  if (steps.length && 'IntersectionObserver' in window && !prefersReducedMotion) {
+    steps.forEach(function (step) {
+      step.classList.add('dg-reveal');
+    });
+    var stepObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('dg-in');
+          stepObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    steps.forEach(function (step) {
+      stepObserver.observe(step);
+    });
+  }
+
 })();

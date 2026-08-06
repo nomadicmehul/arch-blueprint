@@ -114,232 +114,415 @@
         </div>
       </div>
 
-      <!-- Architecture Diagram -->
-      <div class="diagram-container">
-        <h3 class="diagram-title">Evolution of a Scalable Architecture</h3>
-        <svg viewBox="0 0 900 520" class="arch-diagram" role="img" aria-label="Scaling architecture diagram showing users, DNS, load balancer, web servers, cache, databases, CDN, and message queue">
-          <!-- Users -->
-          <g class="diagram-node">
-            <rect x="10" y="220" width="100" height="50" rx="25" fill="#5D6D7E" />
-            <text x="60" y="250" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Users</text>
-          </g>
-          <!-- DNS -->
-          <g class="diagram-node">
-            <rect x="160" y="140" width="90" height="44" rx="8" fill="#85929E" />
-            <text x="205" y="167" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">DNS</text>
-          </g>
-          <!-- CDN -->
-          <g class="diagram-node">
-            <rect x="160" y="300" width="90" height="44" rx="8" fill="#F39C12" />
-            <text x="205" y="327" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">CDN</text>
-          </g>
-          <!-- Arrow: Users to DNS -->
-          <line x1="110" y1="235" x2="158" y2="170" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
-          <!-- Arrow: Users to CDN -->
-          <line x1="110" y1="255" x2="158" y2="315" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
-          <!-- Arrow: Users to LB -->
-          <line x1="110" y1="245" x2="300" y2="245" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
-          <!-- Load Balancer -->
-          <g class="diagram-node">
-            <rect x="302" y="218" width="120" height="54" rx="10" fill="#8E44AD" />
-            <text x="362" y="240" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Load</text>
-            <text x="362" y="256" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Balancer</text>
-          </g>
-          <!-- Web Server 1 -->
-          <g class="diagram-node">
-            <rect x="475" y="170" width="110" height="46" rx="8" fill="#4A90D9" />
-            <text x="530" y="198" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Web Server 1</text>
-          </g>
-          <!-- Web Server 2 -->
-          <g class="diagram-node">
-            <rect x="475" y="270" width="110" height="46" rx="8" fill="#4A90D9" />
-            <text x="530" y="298" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Web Server 2</text>
-          </g>
-          <!-- LB to Server 1 -->
-          <line x1="422" y1="235" x2="473" y2="198" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
-          <!-- LB to Server 2 -->
-          <line x1="422" y1="255" x2="473" y2="288" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
-          <!-- Cache -->
-          <g class="diagram-node">
-            <rect x="640" y="130" width="100" height="46" rx="8" fill="#F39C12" />
-            <text x="690" y="158" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Cache</text>
-          </g>
-          <!-- Server 1 to Cache -->
-          <line x1="585" y1="185" x2="638" y2="160" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
-          <!-- Master DB -->
-          <g class="diagram-node">
-            <rect x="640" y="220" width="100" height="46" rx="8" fill="#27AE60" />
-            <text x="690" y="240" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">Primary DB</text>
-            <text x="690" y="254" text-anchor="middle" fill="#fff" font-size="9">(writes)</text>
-          </g>
-          <!-- Replica DB -->
-          <g class="diagram-node">
-            <rect x="640" y="310" width="100" height="46" rx="8" fill="#27AE60" />
-            <text x="690" y="330" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">Replica DB</text>
-            <text x="690" y="344" text-anchor="middle" fill="#fff" font-size="9">(reads)</text>
-          </g>
-          <!-- Server to DBs -->
-          <line x1="585" y1="198" x2="638" y2="238" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
-          <line x1="585" y1="293" x2="638" y2="330" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
-          <!-- Primary to Replica replication arrow -->
-          <line x1="690" y1="266" x2="690" y2="308" stroke="#27AE60" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrowGreen)"/>
-          <!-- Message Queue -->
-          <g class="diagram-node">
-            <rect x="475" y="390" width="130" height="46" rx="8" fill="#E74C3C" />
-            <text x="540" y="418" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Message Queue</text>
-          </g>
-          <!-- Workers -->
-          <g class="diagram-node">
-            <rect x="660" y="390" width="100" height="46" rx="8" fill="#5D6D7E" />
-            <text x="710" y="418" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Workers</text>
-          </g>
-          <!-- Server 2 to Queue -->
-          <line x1="530" y1="316" x2="530" y2="388" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
-          <!-- Queue to Workers -->
-          <line x1="605" y1="413" x2="658" y2="413" stroke="#aaa" stroke-width="2" marker-end="url(#arrowGray)"/>
-          <!-- Labels -->
-          <text x="362" y="210" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-style="italic">distributes traffic</text>
-          <text x="690" y="285" text-anchor="middle" fill="#27AE60" font-size="9" font-style="italic">replication</text>
-          <text x="690" y="120" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-style="italic">Redis / Memcached</text>
-          <!-- Arrow Markers -->
-          <defs>
-            <marker id="arrowGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#aaa"/></marker>
-            <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#27AE60"/></marker>
-          </defs>
-        </svg>
+      <!-- How to read the diagrams -->
+      <div class="diagram-legend" aria-label="Diagram color legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--dg-client)"></span>Client / User</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--dg-server)"></span>Web / App server</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--dg-db)"></span>Database</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--dg-cache)"></span>Cache / CDN</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--dg-lb)"></span>Load balancer</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--dg-queue)"></span>Queue</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--dg-dns)"></span>DNS / Worker</span>
       </div>
+      <p>The diagrams below build <em>one</em> system, step by step. Each step starts from the previous picture and adds exactly one component to solve a specific bottleneck — the same way real systems actually grow. Watch the architecture evolve from a single box into a globally distributed system.</p>
 
-      <!-- Single Server Setup -->
-      <h3>Starting Point: The Single Server Setup</h3>
-      <p>When a user types a URL into their browser, the request flow looks like this: the browser asks a DNS resolver to convert the domain name into an IP address. The DNS server returns the IP of your single server. The browser then sends an HTTP request directly to that IP. Your server — running a web framework, application code, and a database process — handles everything and returns an HTML response.</p>
-      <p>This all-in-one setup is the simplest possible architecture. The web server, application tier, and database all share the same CPU, memory, and disk. It works well when you have fewer than a hundred concurrent users. But as traffic grows, the database queries start competing with your application logic for CPU cycles. A long-running query can block web requests. A memory-hungry report can cause the application to swap to disk. The first scaling step is always the same: separate the database onto its own dedicated machine.</p>
-      <p>Once the database lives on its own server, the two machines can be independently tuned. The application server gets more CPU and RAM for request handling; the database server gets fast SSDs and extra memory for caching query results. This separation also means you can now scale each tier independently — a concept that remains important at every stage of growth.</p>
+      <div class="diagram-steps">
 
-      <!-- Database: Relational vs Non-Relational -->
-      <h3>Choosing Your Database: Relational vs Non-Relational</h3>
-      <p>At this early stage you must choose a database engine. Relational databases (RDBMS) such as PostgreSQL and MySQL organize data in tables with rows and columns. They enforce schemas, support transactions with ACID guarantees (Atomicity, Consistency, Isolation, Durability), and use SQL for powerful querying including joins across tables. For most applications — especially those with structured data and complex relationships — a relational database is the default and safest choice.</p>
-      <p>Non-relational databases (often called NoSQL) come in several flavors: key-value stores (Redis, DynamoDB), document stores (MongoDB, CouchDB), column-family stores (Cassandra, HBase), and graph databases (Neo4j). They trade the rigid schema and join support of RDBMS for flexibility, horizontal scalability, and performance in specific access patterns. A document store, for example, lets you nest related data inside a single document, avoiding expensive joins at the cost of potential data duplication.</p>
-      <p>The decision comes down to your access patterns and consistency requirements. If your data is naturally relational (users, orders, products with foreign keys), you need transactions, and your queries involve joins — choose a relational database. If your data is denormalized, your workload is extremely write-heavy, you need to store unstructured or semi-structured data, or you need to scale horizontally with minimal friction — a NoSQL database may be the better fit.</p>
+        <!-- STEP 1: Single server -->
+        <div class="diagram-step">
+          <div class="diagram-step-title">The single server</div>
+          <p class="diagram-step-trigger">Every system starts here — web server, application code, and database all on one machine.</p>
+          <div class="diagram-container">
+            <svg viewBox="0 0 720 230" class="arch-diagram" role="img" aria-label="A user's browser talks to DNS then to a single server that runs the web, app, and database">
+              <defs>
+                <marker id="s1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker>
+              </defs>
+              <!-- User -->
+              <g class="diagram-node"><rect x="30" y="92" width="120" height="54" rx="27" fill="var(--dg-client)"/><text x="90" y="124" text-anchor="middle" fill="var(--dg-node-label)" font-size="14" font-weight="600">User</text></g>
+              <!-- DNS -->
+              <g class="diagram-node"><rect x="300" y="24" width="130" height="48" rx="8" fill="var(--dg-dns)"/><text x="365" y="53" text-anchor="middle" fill="var(--dg-node-label)" font-size="13" font-weight="600">DNS</text></g>
+              <!-- Server -->
+              <g class="diagram-node"><rect x="545" y="74" width="150" height="96" rx="10" fill="var(--dg-server)"/><text x="620" y="112" text-anchor="middle" fill="var(--dg-node-label)" font-size="14" font-weight="700">Single Server</text><text x="620" y="134" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" opacity="0.9">Web &#183; App &#183; DB</text></g>
+              <!-- arrows user-dns -->
+              <line x1="152" y1="108" x2="298" y2="54" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s1a)"/>
+              <line x1="300" y1="70" x2="154" y2="126" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s1a)"/>
+              <g><circle cx="214" cy="72" r="11" fill="var(--accent)"/><text x="214" y="76" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">1</text></g>
+              <g><circle cx="214" cy="112" r="11" fill="var(--accent)"/><text x="214" y="116" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">2</text></g>
+              <!-- arrows user-server -->
+              <line x1="152" y1="118" x2="543" y2="112" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s1a)"/>
+              <line x1="543" y1="140" x2="152" y2="138" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s1a)"/>
+              <g><circle cx="360" cy="103" r="11" fill="var(--accent)"/><text x="360" y="107" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">3</text></g>
+              <g><circle cx="360" cy="153" r="11" fill="var(--accent)"/><text x="360" y="157" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">4</text></g>
+            </svg>
+            <p class="flow-caption"><b>1</b> Browser asks DNS for <code>example.com</code> &nbsp;&rarr;&nbsp; <b>2</b> DNS returns the server's IP &nbsp;&rarr;&nbsp; <b>3</b> Browser sends the HTTP request &nbsp;&rarr;&nbsp; <b>4</b> Server returns HTML/JSON.</p>
+          </div>
+          <p>When a user types a URL into their browser, the request flow looks like this: the browser asks a DNS resolver to convert the domain name into an IP address. The DNS server returns the IP of your single server. The browser then sends an HTTP request directly to that IP. Your server &mdash; running a web framework, application code, and a database process &mdash; handles everything and returns an HTML response.</p>
+          <p>This all-in-one setup is the simplest possible architecture. The web server, application tier, and database all share the same CPU, memory, and disk. It works well when you have fewer than a hundred concurrent users. But as traffic grows, the database queries start competing with your application logic for CPU cycles. A long-running query can block web requests. A memory-hungry report can cause the application to swap to disk.</p>
+        </div>
 
-      <table class="comparison-table">
-        <thead>
-          <tr><th>Criteria</th><th>Relational (SQL)</th><th>Non-Relational (NoSQL)</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Data Model</td><td>Tables with rows and columns, strict schema</td><td>Key-value, document, column-family, or graph</td></tr>
-          <tr><td>Schema</td><td>Fixed schema, migrations required for changes</td><td>Flexible or schema-less, easy to evolve</td></tr>
-          <tr><td>Query Language</td><td>SQL with full join support</td><td>Varies by engine; limited or no join support</td></tr>
-          <tr><td>Transactions</td><td>Full ACID transactions</td><td>Limited or eventual consistency (varies by engine)</td></tr>
-          <tr><td>Scaling</td><td>Primarily vertical; horizontal sharding is complex</td><td>Designed for horizontal scaling from the start</td></tr>
-          <tr><td>Best For</td><td>Structured data, complex queries, financial systems</td><td>High write throughput, unstructured data, rapid iteration</td></tr>
-          <tr><td>Examples</td><td>PostgreSQL, MySQL, Oracle, SQL Server</td><td>MongoDB, Cassandra, Redis, DynamoDB</td></tr>
-        </tbody>
-      </table>
+        <!-- STEP 2: Separate the database -->
+        <div class="diagram-step">
+          <div class="diagram-step-title">Separate the database</div>
+          <p class="diagram-step-trigger"><strong>Bottleneck:</strong> the database and application fight for the same CPU and memory. Give the data its own machine.</p>
+          <div class="diagram-container">
+            <svg viewBox="0 0 720 190" class="arch-diagram" role="img" aria-label="User connects to a web server which reads and writes to a separate database server">
+              <defs>
+                <marker id="s2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker>
+              </defs>
+              <g class="diagram-node"><rect x="30" y="68" width="110" height="54" rx="27" fill="var(--dg-client)"/><text x="85" y="100" text-anchor="middle" fill="var(--dg-node-label)" font-size="14" font-weight="600">User</text></g>
+              <g class="diagram-node"><rect x="250" y="64" width="160" height="62" rx="8" fill="var(--dg-server)"/><text x="330" y="100" text-anchor="middle" fill="var(--dg-node-label)" font-size="13" font-weight="700">Web / App Server</text></g>
+              <g class="diagram-node"><rect x="540" y="62" width="140" height="66" rx="8" fill="var(--dg-db)"/><text x="610" y="100" text-anchor="middle" fill="var(--dg-node-label)" font-size="14" font-weight="700">Database</text></g>
+              <line x1="142" y1="95" x2="248" y2="95" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s2a)"/>
+              <text x="195" y="84" text-anchor="middle" fill="var(--text-muted)" font-size="10">HTTP</text>
+              <line x1="412" y1="88" x2="538" y2="88" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s2a)"/>
+              <text x="475" y="78" text-anchor="middle" fill="var(--text-muted)" font-size="10">read / write</text>
+              <line x1="538" y1="108" x2="412" y2="108" stroke="var(--dg-arrow)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#s2a)"/>
+              <text x="475" y="123" text-anchor="middle" fill="var(--text-muted)" font-size="10">results</text>
+            </svg>
+          </div>
+          <p>Once the database lives on its own server, the two machines can be independently tuned. The application server gets more CPU and RAM for request handling; the database server gets fast SSDs and extra memory for caching query results. This separation also means you can now scale each tier independently &mdash; a concept that remains important at every stage of growth.</p>
 
-      <div class="callout callout-tip">
-        <p><strong>Tip:</strong> In interviews, default to a relational database unless there is a strong reason not to. Most interviewers expect you to justify a NoSQL choice with specific requirements like "write throughput of 500K ops/sec" or "schema changes weekly."</p>
-      </div>
+          <h3>Choosing Your Database: Relational vs Non-Relational</h3>
+          <p>At this early stage you must choose a database engine. Relational databases (RDBMS) such as PostgreSQL and MySQL organize data in tables with rows and columns. They enforce schemas, support transactions with ACID guarantees (Atomicity, Consistency, Isolation, Durability), and use SQL for powerful querying including joins across tables. For most applications &mdash; especially those with structured data and complex relationships &mdash; a relational database is the default and safest choice.</p>
+          <p>Non-relational databases (often called NoSQL) come in several flavors: key-value stores (Redis, DynamoDB), document stores (MongoDB, CouchDB), column-family stores (Cassandra, HBase), and graph databases (Neo4j). They trade the rigid schema and join support of RDBMS for flexibility, horizontal scalability, and performance in specific access patterns. A document store, for example, lets you nest related data inside a single document, avoiding expensive joins at the cost of potential data duplication.</p>
+          <p>The decision comes down to your access patterns and consistency requirements. If your data is naturally relational (users, orders, products with foreign keys), you need transactions, and your queries involve joins &mdash; choose a relational database. If your data is denormalized, your workload is extremely write-heavy, you need to store unstructured or semi-structured data, or you need to scale horizontally with minimal friction &mdash; a NoSQL database may be the better fit.</p>
+          <div class="table-scroll"><table class="comparison-table">
+            <thead>
+              <tr><th>Criteria</th><th>Relational (SQL)</th><th>Non-Relational (NoSQL)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Data Model</td><td>Tables with rows and columns, strict schema</td><td>Key-value, document, column-family, or graph</td></tr>
+              <tr><td>Schema</td><td>Fixed schema, migrations required for changes</td><td>Flexible or schema-less, easy to evolve</td></tr>
+              <tr><td>Query Language</td><td>SQL with full join support</td><td>Varies by engine; limited or no join support</td></tr>
+              <tr><td>Transactions</td><td>Full ACID transactions</td><td>Limited or eventual consistency (varies by engine)</td></tr>
+              <tr><td>Scaling</td><td>Primarily vertical; horizontal sharding is complex</td><td>Designed for horizontal scaling from the start</td></tr>
+              <tr><td>Best For</td><td>Structured data, complex queries, financial systems</td><td>High write throughput, unstructured data, rapid iteration</td></tr>
+              <tr><td>Examples</td><td>PostgreSQL, MySQL, Oracle, SQL Server</td><td>MongoDB, Cassandra, Redis, DynamoDB</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout callout-tip">
+            <p><strong>Tip:</strong> In interviews, default to a relational database unless there is a strong reason not to. Most interviewers expect you to justify a NoSQL choice with specific requirements like "write throughput of 500K ops/sec" or "schema changes weekly."</p>
+          </div>
+        </div>
 
-      <!-- Vertical vs Horizontal Scaling -->
-      <h3>Vertical Scaling vs Horizontal Scaling</h3>
-      <p>Vertical scaling (scaling up) means adding more power to an existing server — more CPU cores, more RAM, faster SSDs. It is the simplest approach because your application code does not need to change at all. If your single web server is running out of memory, you upgrade to a machine with 128 GB of RAM instead of 64 GB. But vertical scaling has hard limits: there is a maximum size of server you can buy, and it is extremely expensive at the top end. Worse, a single large server is still a single point of failure. If it goes down, your entire service goes down with it.</p>
-      <p>Horizontal scaling (scaling out) means adding more machines to your pool. Instead of one powerful server, you run ten, fifty, or hundreds of smaller servers behind a load balancer. This approach has no hard ceiling — you can keep adding machines indefinitely. It also provides natural redundancy: if one server crashes, the others continue serving traffic. The trade-off is complexity. Your application must be designed to run on multiple machines simultaneously. Session state cannot live on a single server. You need a load balancer to distribute requests. But for any system targeting millions of users, horizontal scaling is the only viable long-term strategy.</p>
+        <!-- STEP 3: Vertical vs horizontal -->
+        <div class="diagram-step">
+          <div class="diagram-step-title">Decide how to grow: vertical vs horizontal</div>
+          <p class="diagram-step-trigger"><strong>Bottleneck:</strong> one server is maxing out. You can buy a bigger box (up) or add more boxes (out).</p>
+          <div class="diagram-pair">
+            <div class="diagram-container">
+              <div class="diagram-title">Vertical &mdash; scale up</div>
+              <svg viewBox="0 0 300 210" class="arch-diagram" role="img" aria-label="One server growing bigger with more CPU and RAM, hitting a hardware ceiling">
+                <defs><marker id="s3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker></defs>
+                <line x1="40" y1="30" x2="260" y2="30" stroke="var(--dg-fail)" stroke-width="2" stroke-dasharray="6,4"/>
+                <text x="150" y="22" text-anchor="middle" fill="var(--dg-fail)" font-size="10" font-weight="700">hardware ceiling</text>
+                <g class="diagram-node"><rect x="105" y="40" width="90" height="140" rx="8" fill="var(--dg-server)"/><text x="150" y="105" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">1 big</text><text x="150" y="123" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">server</text></g>
+                <line x1="150" y1="200" x2="150" y2="48" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s3a)"/>
+                <text x="150" y="200" text-anchor="middle" fill="var(--text-muted)" font-size="10">+CPU  +RAM  +SSD</text>
+              </svg>
+            </div>
+            <div class="diagram-container">
+              <div class="diagram-title">Horizontal &mdash; scale out</div>
+              <svg viewBox="0 0 300 210" class="arch-diagram" role="img" aria-label="Many small servers added side by side with no ceiling">
+                <defs><marker id="s3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker></defs>
+                <g class="diagram-node"><rect x="20" y="70" width="56" height="90" rx="6" fill="var(--dg-server)"/></g>
+                <g class="diagram-node"><rect x="86" y="70" width="56" height="90" rx="6" fill="var(--dg-server)"/></g>
+                <g class="diagram-node"><rect x="152" y="70" width="56" height="90" rx="6" fill="var(--dg-server)"/></g>
+                <g class="diagram-node"><rect x="218" y="70" width="56" height="90" rx="6" fill="var(--dg-server)" opacity="0.55"/></g>
+                <text x="150" y="122" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">many small servers</text>
+                <line x1="20" y1="185" x2="292" y2="185" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s3b)"/>
+                <text x="150" y="200" text-anchor="middle" fill="var(--text-muted)" font-size="10">add more, no ceiling</text>
+              </svg>
+            </div>
+          </div>
+          <p>Vertical scaling (scaling up) means adding more power to an existing server &mdash; more CPU cores, more RAM, faster SSDs. It is the simplest approach because your application code does not need to change at all. If your single web server is running out of memory, you upgrade to a machine with 128 GB of RAM instead of 64 GB. But vertical scaling has hard limits: there is a maximum size of server you can buy, and it is extremely expensive at the top end. Worse, a single large server is still a single point of failure. If it goes down, your entire service goes down with it.</p>
+          <p>Horizontal scaling (scaling out) means adding more machines to your pool. Instead of one powerful server, you run ten, fifty, or hundreds of smaller servers behind a load balancer. This approach has no hard ceiling &mdash; you can keep adding machines indefinitely. It also provides natural redundancy: if one server crashes, the others continue serving traffic. The trade-off is complexity. Your application must be designed to run on multiple machines simultaneously. Session state cannot live on a single server. You need a load balancer to distribute requests. But for any system targeting millions of users, horizontal scaling is the only viable long-term strategy.</p>
+          <div class="table-scroll"><table class="comparison-table">
+            <thead>
+              <tr><th>Aspect</th><th>Vertical Scaling (Scale Up)</th><th>Horizontal Scaling (Scale Out)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Mechanism</td><td>Add more CPU/RAM/disk to one machine</td><td>Add more machines to the pool</td></tr>
+              <tr><td>Simplicity</td><td>Very simple; no code changes needed</td><td>Requires load balancer, stateless design</td></tr>
+              <tr><td>Cost Curve</td><td>Exponential (high-end hardware is disproportionately expensive)</td><td>Linear (commodity hardware)</td></tr>
+              <tr><td>Upper Limit</td><td>Hard ceiling based on available hardware</td><td>Virtually unlimited</td></tr>
+              <tr><td>Redundancy</td><td>Single point of failure</td><td>Built-in redundancy; survive server failures</td></tr>
+              <tr><td>Failover</td><td>Full outage during upgrade/failure</td><td>Other servers absorb traffic automatically</td></tr>
+            </tbody>
+          </table></div>
+        </div>
 
-      <table class="comparison-table">
-        <thead>
-          <tr><th>Aspect</th><th>Vertical Scaling (Scale Up)</th><th>Horizontal Scaling (Scale Out)</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Mechanism</td><td>Add more CPU/RAM/disk to one machine</td><td>Add more machines to the pool</td></tr>
-          <tr><td>Simplicity</td><td>Very simple; no code changes needed</td><td>Requires load balancer, stateless design</td></tr>
-          <tr><td>Cost Curve</td><td>Exponential (high-end hardware is disproportionately expensive)</td><td>Linear (commodity hardware)</td></tr>
-          <tr><td>Upper Limit</td><td>Hard ceiling based on available hardware</td><td>Virtually unlimited</td></tr>
-          <tr><td>Redundancy</td><td>Single point of failure</td><td>Built-in redundancy; survive server failures</td></tr>
-          <tr><td>Failover</td><td>Full outage during upgrade/failure</td><td>Other servers absorb traffic automatically</td></tr>
-        </tbody>
-      </table>
+        <!-- STEP 4: Load balancer -->
+        <div class="diagram-step">
+          <div class="diagram-step-title">Add a load balancer</div>
+          <p class="diagram-step-trigger"><strong>Bottleneck:</strong> one web server can't handle the traffic and is a single point of failure. Put several behind a load balancer.</p>
+          <div class="diagram-container">
+            <svg viewBox="0 0 720 250" class="arch-diagram" role="img" aria-label="Users hit a load balancer that distributes requests to two web servers, both talking to the database">
+              <defs><marker id="s4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker></defs>
+              <g class="diagram-node"><rect x="24" y="98" width="104" height="54" rx="27" fill="var(--dg-client)"/><text x="76" y="130" text-anchor="middle" fill="var(--dg-node-label)" font-size="14" font-weight="600">Users</text></g>
+              <g class="diagram-node"><rect x="200" y="96" width="120" height="58" rx="10" fill="var(--dg-lb)"/><text x="260" y="120" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Load</text><text x="260" y="136" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Balancer</text></g>
+              <g class="diagram-node"><rect x="400" y="44" width="130" height="50" rx="8" fill="var(--dg-server)"/><text x="465" y="74" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="600">Web Server 1</text></g>
+              <g class="diagram-node"><rect x="400" y="156" width="130" height="50" rx="8" fill="var(--dg-server)"/><text x="465" y="186" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="600">Web Server 2</text></g>
+              <g class="diagram-node"><rect x="600" y="100" width="96" height="50" rx="8" fill="var(--dg-db)"/><text x="648" y="130" text-anchor="middle" fill="var(--dg-node-label)" font-size="13" font-weight="700">Database</text></g>
+              <line x1="130" y1="125" x2="198" y2="125" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s4a)"/>
+              <line x1="322" y1="115" x2="398" y2="78" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s4a)"/>
+              <line x1="322" y1="135" x2="398" y2="172" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s4a)"/>
+              <line x1="530" y1="72" x2="600" y2="115" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s4a)"/>
+              <line x1="530" y1="180" x2="600" y2="135" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s4a)"/>
+              <text x="260" y="86" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-style="italic">distributes traffic + health checks</text>
+            </svg>
+          </div>
+          <p>A load balancer sits between users and your fleet of web servers. Its job is to distribute incoming HTTP requests across multiple backend servers so that no single server becomes overwhelmed. Users connect to the load balancer's public IP address; the load balancer forwards each request to one of the backend servers on a private network. The backend servers are not directly reachable from the internet, which also improves security.</p>
+          <p>The load balancer must decide which server should handle each incoming request. Several algorithms exist for this purpose. <strong>Round Robin</strong> sends requests to servers in sequential order: Server 1, Server 2, Server 3, then back to Server 1. It is simple and works well when all servers have equal capacity. <strong>Least Connections</strong> sends each new request to the server currently handling the fewest active connections. This is better when requests have varying processing times &mdash; it naturally avoids sending new work to a server that is already busy. <strong>IP Hash</strong> computes a hash of the client's IP address to determine which server to use. This ensures that requests from the same client always go to the same server, which can be useful for maintaining local caches, but it reduces the benefit of stateless design.</p>
+          <p>The load balancer also performs health checks. It periodically sends a heartbeat request (often an HTTP GET to a /health endpoint) to each backend server. If a server fails to respond within a timeout period, the load balancer marks it as unhealthy and stops routing traffic to it. When the server recovers and passes health checks again, it is automatically brought back into the rotation. This mechanism is what gives you automatic failover: users experience no disruption even when individual servers crash.</p>
+          <div class="callout callout-info">
+            <p><strong>Note:</strong> In production, load balancers themselves must be redundant. A common setup uses two load balancers in active-passive mode. The active balancer handles all traffic; the passive one monitors via heartbeat. If the active balancer fails, the passive one takes over its virtual IP address within seconds.</p>
+          </div>
+        </div>
 
-      <!-- Load Balancer -->
-      <h3>Load Balancer: Distributing Traffic Across Servers</h3>
-      <p>A load balancer sits between users and your fleet of web servers. Its job is to distribute incoming HTTP requests across multiple backend servers so that no single server becomes overwhelmed. Users connect to the load balancer's public IP address; the load balancer forwards each request to one of the backend servers on a private network. The backend servers are not directly reachable from the internet, which also improves security.</p>
-      <p>The load balancer must decide which server should handle each incoming request. Several algorithms exist for this purpose. <strong>Round Robin</strong> sends requests to servers in sequential order: Server 1, Server 2, Server 3, then back to Server 1. It is simple and works well when all servers have equal capacity. <strong>Least Connections</strong> sends each new request to the server currently handling the fewest active connections. This is better when requests have varying processing times — it naturally avoids sending new work to a server that is already busy. <strong>IP Hash</strong> computes a hash of the client's IP address to determine which server to use. This ensures that requests from the same client always go to the same server, which can be useful for maintaining local caches, but it reduces the benefit of stateless design.</p>
-      <p>The load balancer also performs health checks. It periodically sends a heartbeat request (often an HTTP GET to a /health endpoint) to each backend server. If a server fails to respond within a timeout period, the load balancer marks it as unhealthy and stops routing traffic to it. When the server recovers and passes health checks again, it is automatically brought back into the rotation. This mechanism is what gives you automatic failover: users experience no disruption even when individual servers crash.</p>
+        <!-- STEP 5: Database replication -->
+        <div class="diagram-step">
+          <div class="diagram-step-title">Replicate the database</div>
+          <p class="diagram-step-trigger"><strong>Bottleneck:</strong> reads (often 10:1 vs writes) overwhelm the single database. Add read replicas.</p>
+          <div class="diagram-container">
+            <svg viewBox="0 0 720 270" class="arch-diagram" role="img" aria-label="Web servers write to a primary database which replicates to two read replicas that serve reads">
+              <defs>
+                <marker id="s5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker>
+                <marker id="s5g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-db)"/></marker>
+              </defs>
+              <g class="diagram-node"><rect x="24" y="106" width="130" height="56" rx="8" fill="var(--dg-server)"/><text x="89" y="139" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="600">Web Servers</text></g>
+              <g class="diagram-node"><rect x="300" y="30" width="150" height="56" rx="8" fill="var(--dg-db)"/><text x="375" y="54" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Primary DB</text><text x="375" y="72" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" opacity="0.9">all writes</text></g>
+              <g class="diagram-node"><rect x="540" y="120" width="150" height="52" rx="8" fill="var(--dg-db)"/><text x="615" y="143" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Replica 1</text><text x="615" y="160" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" opacity="0.9">reads</text></g>
+              <g class="diagram-node"><rect x="540" y="196" width="150" height="52" rx="8" fill="var(--dg-db)"/><text x="615" y="219" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Replica 2</text><text x="615" y="236" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" opacity="0.9">reads</text></g>
+              <line x1="154" y1="120" x2="298" y2="66" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s5a)"/>
+              <text x="215" y="82" text-anchor="middle" fill="var(--text-muted)" font-size="10">write</text>
+              <line x1="154" y1="140" x2="538" y2="150" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s5a)"/>
+              <line x1="154" y1="150" x2="538" y2="216" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s5a)"/>
+              <text x="330" y="150" text-anchor="middle" fill="var(--text-muted)" font-size="10">read</text>
+              <line x1="400" y1="86" x2="560" y2="118" stroke="var(--dg-db)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#s5g)"/>
+              <line x1="400" y1="86" x2="560" y2="194" stroke="var(--dg-db)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#s5g)"/>
+              <text x="500" y="100" text-anchor="middle" fill="var(--dg-db)" font-size="10" font-style="italic">replication</text>
+            </svg>
+          </div>
+          <p>Most real-world applications are read-heavy &mdash; the ratio of reads to writes is often 10:1 or higher. A single database server can become a bottleneck not because of write volume but because too many read queries are competing for connections and CPU time. Database replication addresses this by maintaining multiple copies of the database: one primary (master) that handles all writes, and one or more replicas (slaves) that handle read traffic.</p>
+          <p>Here is how it works step by step. When the application performs a write operation (INSERT, UPDATE, DELETE), it goes to the primary database. The primary records the change in a binary log (or write-ahead log). Each replica continuously reads from this log and applies the same changes to its own data, staying in sync with the primary. When the application performs a read query (SELECT), it goes to one of the replicas. Since reads are distributed across multiple replicas, the system can handle many more concurrent read queries than a single server could.</p>
+          <p>The key failure scenarios you must understand are what happens when different components go down. <strong>When a replica fails:</strong> the remaining replicas absorb its read traffic. If there is only one replica, read queries are temporarily routed to the primary until the failed replica is replaced. <strong>When the primary fails:</strong> this is more serious. One of the replicas must be promoted to become the new primary. This process involves stopping replication on the chosen replica, pointing all other replicas to the new primary, and updating the application's write connection string. The tricky part is that the promoted replica may be slightly behind the old primary (replication lag), so some very recent writes may be lost. Techniques like semi-synchronous replication (where the primary waits for at least one replica to acknowledge each write) can minimize this data loss window.</p>
+          <div class="callout callout-warn">
+            <p><strong>Warning:</strong> Replication lag is the silent killer of read replicas. If your application reads from a replica immediately after writing to the primary, it may get stale data. Common solutions include "read-your-own-writes" consistency, where the application reads from the primary for a short window after performing a write, and from replicas otherwise.</p>
+          </div>
+        </div>
 
-      <div class="callout callout-info">
-        <p><strong>Note:</strong> In production, load balancers themselves must be redundant. A common setup uses two load balancers in active-passive mode. The active balancer handles all traffic; the passive one monitors via heartbeat. If the active balancer fails, the passive one takes over its virtual IP address within seconds.</p>
-      </div>
+        <!-- STEP 6: Cache -->
+        <div class="diagram-step">
+          <div class="diagram-step-title">Add a cache tier</div>
+          <p class="diagram-step-trigger"><strong>Bottleneck:</strong> the same hot rows are read from disk over and over. Keep them in memory.</p>
+          <div class="diagram-container">
+            <svg viewBox="0 0 720 220" class="arch-diagram" role="img" aria-label="Read-through caching: the app checks the cache first, and only reads the database on a miss then populates the cache">
+              <defs><marker id="s6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker></defs>
+              <g class="diagram-node"><rect x="24" y="82" width="130" height="56" rx="8" fill="var(--dg-server)"/><text x="89" y="115" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="600">App Server</text></g>
+              <g class="diagram-node"><rect x="290" y="80" width="140" height="60" rx="8" fill="var(--dg-cache)"/><text x="360" y="106" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Cache</text><text x="360" y="123" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" opacity="0.9">Redis / Memcached</text></g>
+              <g class="diagram-node"><rect x="560" y="82" width="130" height="56" rx="8" fill="var(--dg-db)"/><text x="625" y="115" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Database</text></g>
+              <line x1="154" y1="100" x2="288" y2="100" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s6a)"/>
+              <g><circle cx="221" cy="90" r="10" fill="var(--accent)"/><text x="221" y="94" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text></g>
+              <line x1="288" y1="120" x2="156" y2="120" stroke="var(--dg-arrow)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#s6a)"/>
+              <g><circle cx="221" cy="132" r="10" fill="var(--green)"/><text x="221" y="136" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">2</text></g>
+              <line x1="430" y1="100" x2="558" y2="100" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s6a)"/>
+              <g><circle cx="495" cy="90" r="10" fill="var(--accent)"/><text x="495" y="94" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">3</text></g>
+              <line x1="558" y1="120" x2="432" y2="120" stroke="var(--dg-arrow)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#s6a)"/>
+              <g><circle cx="495" cy="132" r="10" fill="var(--green)"/><text x="495" y="136" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">4</text></g>
+            </svg>
+            <p class="flow-caption"><b>1</b> App asks the cache for a key &nbsp;&rarr;&nbsp; <b>2</b> <em>Hit:</em> return instantly (sub-millisecond). On a <em>miss</em>: &nbsp;<b>3</b> read from the database &nbsp;&rarr;&nbsp; <b>4</b> store the result in the cache (with a TTL) for next time.</p>
+          </div>
+          <p>A cache is a temporary, in-memory data store that sits between your application and your database. Because memory access is orders of magnitude faster than disk access (100 nanoseconds for RAM vs. 10 milliseconds for a disk seek), caching dramatically reduces response times for frequently accessed data. Systems like Redis and Memcached can serve hundreds of thousands of requests per second with sub-millisecond latency.</p>
+          <p>The simplest caching pattern is <strong>read-through caching</strong> (also called cache-aside or lazy loading). When the application needs data, it first checks the cache. If the data is found (cache hit), it is returned immediately. If not (cache miss), the application queries the database, stores the result in the cache with an expiration time (TTL), and returns the data to the user. This pattern is simple to implement, only caches data that is actually requested, and naturally adapts to access patterns &mdash; popular data stays in cache, rarely-accessed data expires and is evicted.</p>
+          <p><strong>Write-through caching</strong> takes a different approach: every write to the database is simultaneously written to the cache. This ensures the cache is always up-to-date, eliminating the stale data problem. However, it means every write operation is slower (you write to two places) and the cache may fill up with data that is never read. <strong>Write-behind (write-back) caching</strong> writes to the cache first and asynchronously flushes changes to the database in batches. This gives the fastest write performance but risks data loss if the cache crashes before flushing to disk.</p>
+          <div class="table-scroll"><table class="comparison-table">
+            <thead>
+              <tr><th>Strategy</th><th>How It Works</th><th>Pros</th><th>Cons</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Read-Through (Cache-Aside)</td><td>Check cache first; on miss, read from DB and populate cache</td><td>Only caches accessed data; simple to implement</td><td>Cache miss penalty; potential stale data until TTL expires</td></tr>
+              <tr><td>Write-Through</td><td>Write to cache and DB simultaneously on every write</td><td>Cache is always fresh; no stale reads</td><td>Higher write latency; caches data that may never be read</td></tr>
+              <tr><td>Write-Behind (Write-Back)</td><td>Write to cache only; async batch flush to DB</td><td>Fastest writes; reduces DB load</td><td>Risk of data loss if cache crashes; complex implementation</td></tr>
+            </tbody>
+          </table></div>
+          <p>When the cache is full and a new entry needs to be stored, an <strong>eviction policy</strong> determines which existing entry to remove. <strong>LRU (Least Recently Used)</strong> evicts the entry that has not been accessed for the longest time &mdash; it assumes that recently accessed data is more likely to be accessed again. LRU is the most commonly used policy. <strong>LFU (Least Frequently Used)</strong> evicts the entry with the fewest total accesses &mdash; it favors data that is accessed often, even if the most recent access was a while ago. <strong>FIFO (First In, First Out)</strong> evicts the oldest entry regardless of access pattern. In practice, LRU works well for most workloads and is the default in Redis.</p>
+          <div class="interview-tip">
+            <div class="interview-tip-header">Interview Tip</div>
+            <p>When discussing caching, always mention cache invalidation. It is famously one of the two hardest problems in computer science. In an interview, explain that you would use TTL-based expiration for most data, event-driven invalidation (delete cache entry when underlying data changes) for consistency-critical data, and that you would choose eviction policies based on the workload's access pattern.</p>
+          </div>
+        </div>
 
-      <!-- Database Replication -->
-      <h3>Database Replication: Master-Slave Architecture</h3>
-      <p>Most real-world applications are read-heavy — the ratio of reads to writes is often 10:1 or higher. A single database server can become a bottleneck not because of write volume but because too many read queries are competing for connections and CPU time. Database replication addresses this by maintaining multiple copies of the database: one primary (master) that handles all writes, and one or more replicas (slaves) that handle read traffic.</p>
-      <p>Here is how it works step by step. When the application performs a write operation (INSERT, UPDATE, DELETE), it goes to the primary database. The primary records the change in a binary log (or write-ahead log). Each replica continuously reads from this log and applies the same changes to its own data, staying in sync with the primary. When the application performs a read query (SELECT), it goes to one of the replicas. Since reads are distributed across multiple replicas, the system can handle many more concurrent read queries than a single server could.</p>
-      <p>The key failure scenarios you must understand are what happens when different components go down. <strong>When a replica fails:</strong> the remaining replicas absorb its read traffic. If there is only one replica, read queries are temporarily routed to the primary until the failed replica is replaced. <strong>When the primary fails:</strong> this is more serious. One of the replicas must be promoted to become the new primary. This process involves stopping replication on the chosen replica, pointing all other replicas to the new primary, and updating the application's write connection string. The tricky part is that the promoted replica may be slightly behind the old primary (replication lag), so some very recent writes may be lost. Techniques like semi-synchronous replication (where the primary waits for at least one replica to acknowledge each write) can minimize this data loss window.</p>
+        <!-- STEP 7: CDN -->
+        <div class="diagram-step">
+          <div class="diagram-step-title">Push static content to a CDN</div>
+          <p class="diagram-step-trigger"><strong>Bottleneck:</strong> users far from your server wait on every image and script. Serve those from the edge.</p>
+          <div class="diagram-container">
+            <svg viewBox="0 0 720 230" class="arch-diagram" role="img" aria-label="Users fetch static assets from the nearest CDN edge, which pulls from the origin server only on a cache miss">
+              <defs><marker id="s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker></defs>
+              <g class="diagram-node"><rect x="24" y="92" width="110" height="54" rx="27" fill="var(--dg-client)"/><text x="79" y="124" text-anchor="middle" fill="var(--dg-node-label)" font-size="13" font-weight="600">User</text></g>
+              <g class="diagram-node"><rect x="290" y="88" width="140" height="60" rx="8" fill="var(--dg-cdn)"/><text x="360" y="114" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">CDN Edge</text><text x="360" y="131" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" opacity="0.9">nearest location</text></g>
+              <g class="diagram-node"><rect x="560" y="90" width="130" height="56" rx="8" fill="var(--dg-server)"/><text x="625" y="118" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Origin</text><text x="625" y="134" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" opacity="0.9">your server</text></g>
+              <line x1="134" y1="108" x2="288" y2="108" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s7a)"/>
+              <g><circle cx="211" cy="98" r="10" fill="var(--accent)"/><text x="211" y="102" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text></g>
+              <line x1="288" y1="128" x2="136" y2="128" stroke="var(--dg-arrow)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#s7a)"/>
+              <g><circle cx="211" cy="140" r="10" fill="var(--green)"/><text x="211" y="144" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">2</text></g>
+              <line x1="430" y1="108" x2="558" y2="108" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s7a)"/>
+              <g><circle cx="495" cy="98" r="10" fill="var(--orange)"/><text x="495" y="102" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">3</text></g>
+              <line x1="558" y1="128" x2="432" y2="128" stroke="var(--dg-arrow)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#s7a)"/>
+              <g><circle cx="495" cy="140" r="10" fill="var(--orange)"/><text x="495" y="144" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">4</text></g>
+            </svg>
+            <p class="flow-caption"><b>1</b> Browser requests an asset from the CDN &nbsp;&rarr;&nbsp; <b>2</b> <em>Hit:</em> edge returns the cached file fast. On a <em>miss</em>: &nbsp;<b>3</b> edge fetches from origin &nbsp;&rarr;&nbsp; <b>4</b> caches it, then serves every later request from the edge.</p>
+          </div>
+          <p>A Content Delivery Network is a geographically distributed network of proxy servers that cache and serve static content (images, CSS, JavaScript, videos) from locations close to the user. Instead of every user in the world fetching a 2MB hero image from your origin server in Virginia, users in Tokyo fetch it from a CDN edge server in Tokyo, users in London fetch it from London, and so on. This dramatically reduces latency and offloads traffic from your origin server.</p>
+          <p>Here is how a CDN request works, step by step:</p>
+          <ol>
+            <li><strong>Step 1:</strong> A user's browser requests a static asset, for example <code>https://cdn.example.com/images/logo.png</code>.</li>
+            <li><strong>Step 2:</strong> DNS resolves the CDN hostname to the nearest edge server's IP (using geographic routing or anycast).</li>
+            <li><strong>Step 3:</strong> The edge server checks its local cache for the requested file.</li>
+            <li><strong>Step 4 (cache hit):</strong> If the file is in the edge cache and its TTL has not expired, the edge server returns it directly &mdash; this is the fast path.</li>
+            <li><strong>Step 5 (cache miss):</strong> If the file is not cached or has expired, the edge server fetches it from your origin server, caches it locally, then returns it to the user.</li>
+            <li><strong>Step 6:</strong> Subsequent requests from users near that edge server get the cached copy instantly until the TTL expires.</li>
+          </ol>
+          <div class="callout callout-info">
+            <p><strong>CDN Considerations:</strong> CDN costs are based on data transfer volume, so avoid caching infrequently accessed content. Set appropriate TTL values &mdash; too short means frequent origin fetches, too long means stale content. Always implement a cache invalidation mechanism (purge API, versioned URLs like <code>logo.v2.png</code>) for when you need to push updates immediately. Have a fallback strategy: if the CDN goes down, your origin server should be able to serve content directly.</p>
+          </div>
+        </div>
 
-      <div class="callout callout-warn">
-        <p><strong>Warning:</strong> Replication lag is the silent killer of read replicas. If your application reads from a replica immediately after writing to the primary, it may get stale data. Common solutions include "read-your-own-writes" consistency, where the application reads from the primary for a short window after performing a write, and from replicas otherwise.</p>
-      </div>
+        <!-- STEP 8: Stateless web tier -->
+        <div class="diagram-step">
+          <div class="diagram-step-title">Make the web tier stateless</div>
+          <p class="diagram-step-trigger"><strong>Bottleneck:</strong> sessions stored on individual servers pin users to one machine and break when it dies. Move session state to a shared store.</p>
+          <div class="diagram-pair">
+            <div class="diagram-container">
+              <span class="dg-tag dg-bad">Stateful &mdash; avoid</span>
+              <svg viewBox="0 0 320 210" class="arch-diagram" role="img" aria-label="Stateful servers each hold their own sessions, so a user is pinned to one server and loses the session if it crashes">
+                <defs><marker id="s8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker></defs>
+                <g class="diagram-node"><rect x="20" y="86" width="80" height="46" rx="23" fill="var(--dg-client)"/><text x="60" y="114" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="600">User A</text></g>
+                <g class="diagram-node"><rect x="180" y="30" width="120" height="56" rx="8" fill="var(--dg-server)"/><text x="240" y="53" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">Server 1</text><text x="240" y="70" text-anchor="middle" fill="var(--dg-node-label)" font-size="9" opacity="0.9">session A</text></g>
+                <g class="diagram-node"><rect x="180" y="130" width="120" height="56" rx="8" fill="var(--dg-server)"/><text x="240" y="153" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">Server 2</text><text x="240" y="170" text-anchor="middle" fill="var(--dg-node-label)" font-size="9" opacity="0.9">session B</text></g>
+                <line x1="100" y1="102" x2="178" y2="62" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s8a)"/>
+                <line x1="100" y1="112" x2="178" y2="150" stroke="var(--dg-fail)" stroke-width="2" stroke-dasharray="4,4"/>
+                <text x="150" y="150" text-anchor="middle" fill="var(--dg-fail)" font-size="9" font-weight="700">must stick</text>
+              </svg>
+            </div>
+            <div class="diagram-container">
+              <span class="dg-tag dg-good">Stateless &mdash; preferred</span>
+              <svg viewBox="0 0 320 210" class="arch-diagram" role="img" aria-label="Stateless servers are identical and read session data from a shared store, so any server can handle any request">
+                <defs><marker id="s8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker></defs>
+                <g class="diagram-node"><rect x="12" y="86" width="74" height="46" rx="23" fill="var(--dg-client)"/><text x="49" y="114" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="600">Users</text></g>
+                <g class="diagram-node"><rect x="140" y="24" width="90" height="46" rx="8" fill="var(--dg-server)"/><text x="185" y="52" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">Server 1</text></g>
+                <g class="diagram-node"><rect x="140" y="88" width="90" height="46" rx="8" fill="var(--dg-server)"/><text x="185" y="116" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">Server 2</text></g>
+                <g class="diagram-node"><rect x="140" y="152" width="90" height="46" rx="8" fill="var(--dg-server)"/><text x="185" y="180" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">Server 3</text></g>
+                <g class="diagram-node"><rect x="256" y="84" width="58" height="54" rx="8" fill="var(--dg-cache)"/><text x="285" y="107" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" font-weight="700">Session</text><text x="285" y="121" text-anchor="middle" fill="var(--dg-node-label)" font-size="9" opacity="0.9">store</text></g>
+                <line x1="86" y1="104" x2="138" y2="52" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s8b)"/>
+                <line x1="86" y1="109" x2="138" y2="111" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s8b)"/>
+                <line x1="86" y1="114" x2="138" y2="172" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s8b)"/>
+                <line x1="230" y1="47" x2="256" y2="98" stroke="var(--dg-arrow)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#s8b)"/>
+                <line x1="230" y1="111" x2="254" y2="111" stroke="var(--dg-arrow)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#s8b)"/>
+                <line x1="230" y1="175" x2="256" y2="124" stroke="var(--dg-arrow)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#s8b)"/>
+              </svg>
+            </div>
+          </div>
+          <p>A <strong>stateful</strong> web server remembers client data (like session information) between requests. For example, after a user logs in, their session is stored in the memory of whichever server handled the login. This creates a problem: all subsequent requests from that user must go to the same server, because the other servers do not have that user's session. The load balancer must use "sticky sessions" (typically via IP hash or a cookie) to route the user to the correct server. If that server crashes, the user's session is lost and they must log in again.</p>
+          <p>A <strong>stateless</strong> web server stores no client state locally. Instead, session data is moved to a shared external store &mdash; typically Redis, Memcached, or a dedicated session database. Every server can access any user's session data, so any server can handle any request. This makes horizontal scaling trivial: just add or remove servers behind the load balancer. It also makes failover seamless &mdash; if a server crashes, the next request goes to another server that retrieves the session from the shared store without the user noticing anything.</p>
+          <p>Moving from stateful to stateless is one of the most important architectural shifts for scalability. In practice, this means replacing in-memory session objects with calls to Redis, using JWT tokens that encode session data in the token itself (so the server needs no server-side state at all), or using a distributed session store that all application servers share. The stateless approach is strongly preferred for any system designed to handle significant traffic.</p>
+        </div>
 
-      <!-- Caching -->
-      <h3>Caching: Speed Up by Storing Hot Data in Memory</h3>
-      <p>A cache is a temporary, in-memory data store that sits between your application and your database. Because memory access is orders of magnitude faster than disk access (100 nanoseconds for RAM vs. 10 milliseconds for a disk seek), caching dramatically reduces response times for frequently accessed data. Systems like Redis and Memcached can serve hundreds of thousands of requests per second with sub-millisecond latency.</p>
-      <p>The simplest caching pattern is <strong>read-through caching</strong> (also called cache-aside or lazy loading). When the application needs data, it first checks the cache. If the data is found (cache hit), it is returned immediately. If not (cache miss), the application queries the database, stores the result in the cache with an expiration time (TTL), and returns the data to the user. This pattern is simple to implement, only caches data that is actually requested, and naturally adapts to access patterns — popular data stays in cache, rarely-accessed data expires and is evicted.</p>
-      <p><strong>Write-through caching</strong> takes a different approach: every write to the database is simultaneously written to the cache. This ensures the cache is always up-to-date, eliminating the stale data problem. However, it means every write operation is slower (you write to two places) and the cache may fill up with data that is never read. <strong>Write-behind (write-back) caching</strong> writes to the cache first and asynchronously flushes changes to the database in batches. This gives the fastest write performance but risks data loss if the cache crashes before flushing to disk.</p>
+        <!-- STEP 9: Multiple data centers -->
+        <div class="diagram-step">
+          <div class="diagram-step-title">Go multi-region with data centers</div>
+          <p class="diagram-step-trigger"><strong>Bottleneck:</strong> one region means high latency for distant users and total outage if that region fails. Run in several data centers.</p>
+          <div class="diagram-container">
+            <svg viewBox="0 0 720 300" class="arch-diagram" role="img" aria-label="geoDNS routes users to the nearest of two data centers; when one data center fails its traffic is rerouted to the other">
+              <defs><marker id="s9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker></defs>
+              <g class="diagram-node"><rect x="24" y="126" width="104" height="52" rx="26" fill="var(--dg-client)"/><text x="76" y="157" text-anchor="middle" fill="var(--dg-node-label)" font-size="13" font-weight="600">Users</text></g>
+              <g class="diagram-node"><rect x="180" y="126" width="110" height="52" rx="8" fill="var(--dg-dns)"/><text x="235" y="150" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">geoDNS</text><text x="235" y="166" text-anchor="middle" fill="var(--dg-node-label)" font-size="9" opacity="0.9">nearest DC</text></g>
+              <!-- DC1 group -->
+              <rect x="360" y="20" width="330" height="110" rx="12" fill="none" stroke="var(--dg-stroke)" stroke-width="1.5" stroke-dasharray="6,4"/>
+              <text x="375" y="40" fill="var(--text-muted)" font-size="11" font-weight="700">DC1 &#183; US-East (active)</text>
+              <g class="diagram-node"><rect x="380" y="54" width="90" height="46" rx="8" fill="var(--dg-lb)"/><text x="425" y="82" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">LB</text></g>
+              <g class="diagram-node"><rect x="500" y="54" width="80" height="46" rx="8" fill="var(--dg-server)"/><text x="540" y="82" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" font-weight="600">Servers</text></g>
+              <g class="diagram-node"><rect x="600" y="54" width="70" height="46" rx="8" fill="var(--dg-db)"/><text x="635" y="82" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">DB</text></g>
+              <line x1="470" y1="77" x2="498" y2="77" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s9a)"/>
+              <line x1="580" y1="77" x2="598" y2="77" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s9a)"/>
+              <!-- DC2 group (failed) -->
+              <rect x="360" y="176" width="330" height="110" rx="12" fill="none" stroke="var(--dg-fail)" stroke-width="1.5" stroke-dasharray="6,4"/>
+              <text x="375" y="196" fill="var(--dg-fail)" font-size="11" font-weight="700">DC2 &#183; US-West (offline)</text>
+              <g class="diagram-node is-faded"><rect x="380" y="210" width="90" height="46" rx="8" fill="var(--dg-lb)"/><text x="425" y="238" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">LB</text></g>
+              <g class="diagram-node is-faded"><rect x="500" y="210" width="80" height="46" rx="8" fill="var(--dg-server)"/><text x="540" y="238" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" font-weight="600">Servers</text></g>
+              <g class="diagram-node is-faded"><rect x="600" y="210" width="70" height="46" rx="8" fill="var(--dg-db)"/><text x="635" y="238" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">DB</text></g>
+              <line x1="128" y1="150" x2="178" y2="150" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s9a)"/>
+              <line x1="290" y1="140" x2="378" y2="80" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s9a)"/>
+              <line x1="290" y1="160" x2="378" y2="230" stroke="var(--dg-fail)" stroke-width="2" stroke-dasharray="5,4" opacity="0.6"/>
+              <!-- red X on DC2 path -->
+              <g><line x1="322" y1="182" x2="346" y2="206" stroke="var(--dg-fail)" stroke-width="3"/><line x1="346" y1="182" x2="322" y2="206" stroke="var(--dg-fail)" stroke-width="3"/></g>
+              <text x="334" y="228" text-anchor="middle" fill="var(--dg-fail)" font-size="9" font-weight="700">rerouted</text>
+            </svg>
+          </div>
+          <p>Running in multiple data centers puts your servers physically closer to users and lets the system survive the loss of an entire region. Traffic is split with <strong>geoDNS</strong> (geo-routed DNS): a user in New York is directed to the US-East data center, while a user in San Francisco is directed to US-West. Each data center runs a full copy of the stack &mdash; load balancer, stateless web servers, cache, and database.</p>
+          <p>The payoff is <strong>failover</strong>. If an entire data center goes offline &mdash; a power outage, a network partition, a botched deploy &mdash; geoDNS stops routing to it and all traffic flows to the healthy data centers, as the red path above shows. Users may see slightly higher latency, but the service stays up. Getting there is not free: the main challenges are traffic redirection (geoDNS and health checks), <strong>data synchronization</strong> across regions (databases in different data centers must replicate to one another), and test/deployment discipline so every data center runs identical code and configuration.</p>
+        </div>
 
-      <table class="comparison-table">
-        <thead>
-          <tr><th>Strategy</th><th>How It Works</th><th>Pros</th><th>Cons</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Read-Through (Cache-Aside)</td><td>Check cache first; on miss, read from DB and populate cache</td><td>Only caches accessed data; simple to implement</td><td>Cache miss penalty; potential stale data until TTL expires</td></tr>
-          <tr><td>Write-Through</td><td>Write to cache and DB simultaneously on every write</td><td>Cache is always fresh; no stale reads</td><td>Higher write latency; caches data that may never be read</td></tr>
-          <tr><td>Write-Behind (Write-Back)</td><td>Write to cache only; async batch flush to DB</td><td>Fastest writes; reduces DB load</td><td>Risk of data loss if cache crashes; complex implementation</td></tr>
-        </tbody>
-      </table>
+        <!-- STEP 10: Message queue -->
+        <div class="diagram-step">
+          <div class="diagram-step-title">Decouple slow work with a message queue</div>
+          <p class="diagram-step-trigger"><strong>Bottleneck:</strong> slow tasks (image processing, email) block user requests. Hand them off to background workers.</p>
+          <div class="diagram-container">
+            <svg viewBox="0 0 720 200" class="arch-diagram" role="img" aria-label="Web servers publish jobs to a message queue that background workers consume and process asynchronously">
+              <defs><marker id="s10a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker></defs>
+              <g class="diagram-node"><rect x="24" y="74" width="140" height="56" rx="8" fill="var(--dg-server)"/><text x="94" y="100" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Web Servers</text><text x="94" y="117" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" opacity="0.9">producers</text></g>
+              <!-- queue -->
+              <g class="diagram-node"><rect x="270" y="76" width="180" height="52" rx="8" fill="var(--dg-queue)"/>
+                <rect x="284" y="90" width="24" height="24" rx="3" fill="#fff" opacity="0.85"/>
+                <rect x="316" y="90" width="24" height="24" rx="3" fill="#fff" opacity="0.7"/>
+                <rect x="348" y="90" width="24" height="24" rx="3" fill="#fff" opacity="0.55"/>
+                <rect x="380" y="90" width="24" height="24" rx="3" fill="#fff" opacity="0.4"/>
+                <text x="360" y="70" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="700">Message Queue</text>
+              </g>
+              <g class="diagram-node"><rect x="556" y="74" width="140" height="56" rx="8" fill="var(--dg-worker)"/><text x="626" y="100" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Workers</text><text x="626" y="117" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" opacity="0.9">consumers</text></g>
+              <line x1="164" y1="102" x2="268" y2="102" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s10a)"/>
+              <text x="216" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="10">publish</text>
+              <line x1="450" y1="102" x2="554" y2="102" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s10a)"/>
+              <text x="502" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="10">consume</text>
+            </svg>
+          </div>
+          <p>A message queue is a durable buffer that sits between producers (components that create work) and consumers (components that process work). The producer publishes a message to the queue and immediately moves on without waiting for the work to be completed. Consumers pick up messages from the queue and process them at their own pace. This decoupling is powerful: the producer and consumer do not need to be running at the same time, they do not need to know about each other, and they can scale independently.</p>
+          <p>Consider a concrete example: a photo-sharing application. When a user uploads a high-resolution photo, the application needs to generate thumbnails in multiple sizes, apply filters, run content moderation checks, extract EXIF metadata, and update the user's photo count. If the upload request handler tried to do all of this synchronously, the user would wait 10-30 seconds for a response. Instead, the web server saves the original photo to object storage, publishes a message to a queue ("process photo XYZ"), and immediately returns a success response to the user. Background worker processes pick up these messages and handle thumbnail generation, moderation, and metadata extraction independently and in parallel.</p>
+          <p>Message queues also absorb traffic spikes. If a million users upload photos during a viral event, the queue buffers all the messages. Workers process them at a sustainable rate without crashing. You can also auto-scale the number of workers based on queue depth &mdash; spin up more workers when the queue is deep, scale down when it is empty. Popular message queue systems include RabbitMQ (traditional message broker), Apache Kafka (distributed commit log for high-throughput streaming), and Amazon SQS (fully managed cloud queue).</p>
+        </div>
 
-      <p>When the cache is full and a new entry needs to be stored, an <strong>eviction policy</strong> determines which existing entry to remove. <strong>LRU (Least Recently Used)</strong> evicts the entry that has not been accessed for the longest time — it assumes that recently accessed data is more likely to be accessed again. LRU is the most commonly used policy. <strong>LFU (Least Frequently Used)</strong> evicts the entry with the fewest total accesses — it favors data that is accessed often, even if the most recent access was a while ago. <strong>FIFO (First In, First Out)</strong> evicts the oldest entry regardless of access pattern. In practice, LRU works well for most workloads and is the default in Redis.</p>
-
-      <div class="interview-tip">
-        <div class="interview-tip-header">Interview Tip</div>
-        <p>When discussing caching, always mention cache invalidation. It is famously one of the two hardest problems in computer science. In an interview, explain that you would use TTL-based expiration for most data, event-driven invalidation (delete cache entry when underlying data changes) for consistency-critical data, and that you would choose eviction policies based on the workload's access pattern.</p>
-      </div>
-
-      <!-- CDN -->
-      <h3>Content Delivery Network (CDN): Bringing Content Closer to Users</h3>
-      <p>A Content Delivery Network is a geographically distributed network of proxy servers that cache and serve static content (images, CSS, JavaScript, videos) from locations close to the user. Instead of every user in the world fetching a 2MB hero image from your origin server in Virginia, users in Tokyo fetch it from a CDN edge server in Tokyo, users in London fetch it from London, and so on. This dramatically reduces latency and offloads traffic from your origin server.</p>
-      <p>Here is how a CDN request works, step by step:</p>
-      <ol>
-        <li><strong>Step 1:</strong> A user's browser requests a static asset, for example <code>https://cdn.example.com/images/logo.png</code>.</li>
-        <li><strong>Step 2:</strong> DNS resolves the CDN hostname to the nearest edge server's IP (using geographic routing or anycast).</li>
-        <li><strong>Step 3:</strong> The edge server checks its local cache for the requested file.</li>
-        <li><strong>Step 4 (cache hit):</strong> If the file is in the edge cache and its TTL has not expired, the edge server returns it directly — this is the fast path.</li>
-        <li><strong>Step 5 (cache miss):</strong> If the file is not cached or has expired, the edge server fetches it from your origin server, caches it locally, then returns it to the user.</li>
-        <li><strong>Step 6:</strong> Subsequent requests from users near that edge server get the cached copy instantly until the TTL expires.</li>
-      </ol>
-
-      <div class="callout callout-info">
-        <p><strong>CDN Considerations:</strong> CDN costs are based on data transfer volume, so avoid caching infrequently accessed content. Set appropriate TTL values — too short means frequent origin fetches, too long means stale content. Always implement a cache invalidation mechanism (purge API, versioned URLs like <code>logo.v2.png</code>) for when you need to push updates immediately. Have a fallback strategy: if the CDN goes down, your origin server should be able to serve content directly.</p>
-      </div>
-
-      <!-- Stateful vs Stateless -->
-      <h3>Stateful vs Stateless Architecture</h3>
-      <p>A <strong>stateful</strong> web server remembers client data (like session information) between requests. For example, after a user logs in, their session is stored in the memory of whichever server handled the login. This creates a problem: all subsequent requests from that user must go to the same server, because the other servers do not have that user's session. The load balancer must use "sticky sessions" (typically via IP hash or a cookie) to route the user to the correct server. If that server crashes, the user's session is lost and they must log in again.</p>
-      <p>A <strong>stateless</strong> web server stores no client state locally. Instead, session data is moved to a shared external store — typically Redis, Memcached, or a dedicated session database. Every server can access any user's session data, so any server can handle any request. This makes horizontal scaling trivial: just add or remove servers behind the load balancer. It also makes failover seamless — if a server crashes, the next request goes to another server that retrieves the session from the shared store without the user noticing anything.</p>
-      <p>Moving from stateful to stateless is one of the most important architectural shifts for scalability. In practice, this means replacing in-memory session objects with calls to Redis, using JWT tokens that encode session data in the token itself (so the server needs no server-side state at all), or using a distributed session store that all application servers share. The stateless approach is strongly preferred for any system designed to handle significant traffic.</p>
-
-      <!-- Message Queues -->
-      <h3>Message Queues: Decoupling Components for Resilience</h3>
-      <p>A message queue is a durable buffer that sits between producers (components that create work) and consumers (components that process work). The producer publishes a message to the queue and immediately moves on without waiting for the work to be completed. Consumers pick up messages from the queue and process them at their own pace. This decoupling is powerful: the producer and consumer do not need to be running at the same time, they do not need to know about each other, and they can scale independently.</p>
-      <p>Consider a concrete example: a photo-sharing application. When a user uploads a high-resolution photo, the application needs to generate thumbnails in multiple sizes, apply filters, run content moderation checks, extract EXIF metadata, and update the user's photo count. If the upload request handler tried to do all of this synchronously, the user would wait 10-30 seconds for a response. Instead, the web server saves the original photo to object storage, publishes a message to a queue ("process photo XYZ"), and immediately returns a success response to the user. Background worker processes pick up these messages and handle thumbnail generation, moderation, and metadata extraction independently and in parallel.</p>
-      <p>Message queues also absorb traffic spikes. If a million users upload photos during a viral event, the queue buffers all the messages. Workers process them at a sustainable rate without crashing. You can also auto-scale the number of workers based on queue depth — spin up more workers when the queue is deep, scale down when it is empty. Popular message queue systems include RabbitMQ (traditional message broker), Apache Kafka (distributed commit log for high-throughput streaming), and Amazon SQS (fully managed cloud queue).</p>
-
-      <!-- Database Sharding -->
-      <h3>Database Sharding: Horizontal Partitioning of Data</h3>
-      <p>When your single database (even with read replicas) cannot handle the volume of data or write traffic, it is time to shard. Sharding splits your database into smaller, independent pieces called shards, each running on its own server and holding a subset of the total data. The most common approach is <strong>hash-based sharding</strong>: given a sharding key (such as user_id), you compute a hash and use modular arithmetic to determine which shard the data belongs to. For example, with 4 shards: <code>shard_number = hash(user_id) % 4</code>.</p>
-      <p>The sharding key is the most critical decision. A good sharding key distributes data and queries evenly across shards. <code>user_id</code> is often a good choice for social applications because most queries are scoped to a single user. A bad sharding key leads to "hotspots" — shards that receive disproportionately more traffic than others. For instance, if you shard by <code>celebrity_id</code> and one celebrity has 100 million followers, that shard becomes a bottleneck.</p>
-      <p>Sharding introduces several operational challenges that you must be prepared to discuss. <strong>Resharding</strong> becomes necessary when data grows unevenly and some shards become full while others are nearly empty, or when you need to add more shards. Resharding requires moving data between shards, which is complex and often requires downtime or careful online migration. <strong>The celebrity/hotspot problem</strong> occurs when a specific shard receives vastly more traffic due to popular data. Solutions include further splitting the hot shard or introducing a secondary sharding strategy for hot keys. <strong>Join and denormalization challenges</strong> arise because data that was previously in one database is now spread across multiple shards. Cross-shard joins are extremely expensive (they require querying multiple shards and merging results) and often impractical. The solution is denormalization — duplicating data across shards so that each shard has everything it needs to answer its queries locally.</p>
-
-      <div class="code-block">
-        <pre><code>// Hash-based sharding example
+        <!-- STEP 11: Sharding -->
+        <div class="diagram-step">
+          <div class="diagram-step-title">Shard the database</div>
+          <p class="diagram-step-trigger"><strong>Bottleneck:</strong> even with replicas, one database can't hold the data or absorb the write volume. Split it across shards.</p>
+          <div class="diagram-container">
+            <svg viewBox="0 0 720 300" class="arch-diagram" role="img" aria-label="An application computes user_id modulo 4 to route each record to one of four database shards">
+              <defs><marker id="s11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker></defs>
+              <g class="diagram-node"><rect x="40" y="120" width="130" height="56" rx="8" fill="var(--dg-server)"/><text x="105" y="153" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">App Server</text></g>
+              <!-- diamond -->
+              <g class="diagram-node"><polygon points="300,148 370,108 440,148 370,188" fill="var(--dg-lb)"/><text x="370" y="144" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">user_id</text><text x="370" y="162" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">% 4</text></g>
+              <line x1="170" y1="148" x2="298" y2="148" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s11a)"/>
+              <!-- shards -->
+              <g class="diagram-node"><rect x="560" y="24" width="130" height="44" rx="8" fill="var(--dg-db)"/><text x="625" y="51" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Shard 0</text></g>
+              <g class="diagram-node"><rect x="560" y="100" width="130" height="44" rx="8" fill="var(--dg-db)"/><text x="625" y="127" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Shard 1</text></g>
+              <g class="diagram-node"><rect x="560" y="176" width="130" height="44" rx="8" fill="var(--dg-db)"/><text x="625" y="203" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Shard 2</text></g>
+              <g class="diagram-node"><rect x="560" y="252" width="130" height="44" rx="8" fill="var(--dg-db)"/><text x="625" y="279" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Shard 3</text></g>
+              <line x1="440" y1="140" x2="558" y2="48" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s11a)"/>
+              <line x1="440" y1="146" x2="558" y2="122" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s11a)"/>
+              <line x1="440" y1="152" x2="558" y2="196" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s11a)"/>
+              <line x1="440" y1="158" x2="558" y2="272" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s11a)"/>
+              <text x="500" y="30" text-anchor="middle" fill="var(--text-muted)" font-size="9">=0</text>
+              <text x="500" y="112" text-anchor="middle" fill="var(--text-muted)" font-size="9">=1</text>
+              <text x="500" y="188" text-anchor="middle" fill="var(--text-muted)" font-size="9">=2</text>
+              <text x="500" y="264" text-anchor="middle" fill="var(--text-muted)" font-size="9">=3</text>
+            </svg>
+          </div>
+          <p>When your single database (even with read replicas) cannot handle the volume of data or write traffic, it is time to shard. Sharding splits your database into smaller, independent pieces called shards, each running on its own server and holding a subset of the total data. The most common approach is <strong>hash-based sharding</strong>: given a sharding key (such as user_id), you compute a hash and use modular arithmetic to determine which shard the data belongs to. For example, with 4 shards: <code>shard_number = hash(user_id) % 4</code>.</p>
+          <p>The sharding key is the most critical decision. A good sharding key distributes data and queries evenly across shards. <code>user_id</code> is often a good choice for social applications because most queries are scoped to a single user. A bad sharding key leads to "hotspots" &mdash; shards that receive disproportionately more traffic than others. For instance, if you shard by <code>celebrity_id</code> and one celebrity has 100 million followers, that shard becomes a bottleneck.</p>
+          <p>Sharding introduces several operational challenges that you must be prepared to discuss. <strong>Resharding</strong> becomes necessary when data grows unevenly and some shards become full while others are nearly empty, or when you need to add more shards. Resharding requires moving data between shards, which is complex and often requires downtime or careful online migration. <strong>The celebrity/hotspot problem</strong> occurs when a specific shard receives vastly more traffic due to popular data. Solutions include further splitting the hot shard or introducing a secondary sharding strategy for hot keys. <strong>Join and denormalization challenges</strong> arise because data that was previously in one database is now spread across multiple shards. Cross-shard joins are extremely expensive (they require querying multiple shards and merging results) and often impractical. The solution is denormalization &mdash; duplicating data across shards so that each shard has everything it needs to answer its queries locally.</p>
+          <div class="code-block">
+            <pre><code>// Hash-based sharding example
 function getShardForUser(userId, totalShards) {
     // Compute a consistent hash of the user ID
     const hashValue = consistentHash(userId);
@@ -352,13 +535,72 @@ function getShardForUser(userId, totalShards) {
 // user_123 -> hash(123) % 4 = 2 -> Shard 2
 // user_456 -> hash(456) % 4 = 0 -> Shard 0
 // user_789 -> hash(789) % 4 = 1 -> Shard 1</code></pre>
-      </div>
+          </div>
+          <div class="callout callout-info">
+            <p><strong>Next step:</strong> plain <code>% N</code> sharding forces you to move almost all keys whenever you add or remove a shard. <a href="#consistent-hashing">Consistent hashing</a> (Chapter 5) solves exactly this problem &mdash; it is how production systems reshard with minimal data movement.</p>
+          </div>
+        </div>
 
-      <!-- Logging, Metrics, Automation -->
-      <h3>Logging, Metrics, and Automation</h3>
-      <p>As your system grows in complexity, observability becomes essential. <strong>Logging</strong> aggregates error logs, access logs, and application logs from every server into a centralized system (such as the ELK stack: Elasticsearch, Logstash, Kibana) where you can search, filter, and analyze them. Without centralized logging, debugging an issue across dozens of servers becomes a nightmare.</p>
-      <p><strong>Metrics</strong> give you real-time visibility into system health: CPU usage, memory consumption, request latency percentiles, error rates, queue depths, and cache hit ratios. Tools like Prometheus, Grafana, and Datadog help you set up dashboards and alerts. When the p99 latency spikes or the error rate exceeds a threshold, an alert fires before users start complaining.</p>
-      <p><strong>Automation</strong> covers continuous integration and deployment (CI/CD), infrastructure as code (Terraform, CloudFormation), and auto-scaling policies. When your monitoring detects that CPU usage across your web servers exceeds 70%, auto-scaling spins up additional servers automatically. When traffic drops, it scales back down. This elastic capacity management is fundamental to handling variable workloads cost-effectively.</p>
+        <!-- STEP 12: Observability -->
+        <div class="diagram-step">
+          <div class="diagram-step-title">Add logging, metrics &amp; automation</div>
+          <p class="diagram-step-trigger"><strong>You can't scale what you can't see.</strong> Make the system observable and self-healing.</p>
+          <div class="diagram-container">
+            <svg viewBox="0 0 720 180" class="arch-diagram" role="img" aria-label="Servers ship logs and metrics to a collector that powers dashboards and alerts, which drive auto-scaling">
+              <defs><marker id="s12a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker></defs>
+              <g class="diagram-node"><rect x="24" y="64" width="140" height="54" rx="8" fill="var(--dg-server)"/><text x="94" y="96" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Servers + Queue</text></g>
+              <g class="diagram-node"><rect x="270" y="62" width="170" height="58" rx="8" fill="var(--dg-service)"/><text x="355" y="88" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="700">Logs + Metrics</text><text x="355" y="105" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" opacity="0.9">ELK &#183; Prometheus</text></g>
+              <g class="diagram-node"><rect x="548" y="30" width="150" height="50" rx="8" fill="var(--dg-lb)"/><text x="623" y="60" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">Dashboards + Alerts</text></g>
+              <g class="diagram-node"><rect x="548" y="104" width="150" height="50" rx="8" fill="var(--dg-cache)"/><text x="623" y="134" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="700">Auto-scaling</text></g>
+              <line x1="164" y1="91" x2="268" y2="91" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s12a)"/>
+              <line x1="440" y1="82" x2="546" y2="58" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s12a)"/>
+              <line x1="440" y1="100" x2="546" y2="126" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#s12a)"/>
+            </svg>
+          </div>
+          <p>As your system grows in complexity, observability becomes essential. <strong>Logging</strong> aggregates error logs, access logs, and application logs from every server into a centralized system (such as the ELK stack: Elasticsearch, Logstash, Kibana) where you can search, filter, and analyze them. Without centralized logging, debugging an issue across dozens of servers becomes a nightmare.</p>
+          <p><strong>Metrics</strong> give you real-time visibility into system health: CPU usage, memory consumption, request latency percentiles, error rates, queue depths, and cache hit ratios. Tools like Prometheus, Grafana, and Datadog help you set up dashboards and alerts. When the p99 latency spikes or the error rate exceeds a threshold, an alert fires before users start complaining.</p>
+          <p><strong>Automation</strong> covers continuous integration and deployment (CI/CD), infrastructure as code (Terraform, CloudFormation), and auto-scaling policies. When your monitoring detects that CPU usage across your web servers exceeds 70%, auto-scaling spins up additional servers automatically. When traffic drops, it scales back down. This elastic capacity management is fundamental to handling variable workloads cost-effectively.</p>
+        </div>
+
+      </div><!-- /diagram-steps -->
+
+      <!-- Consolidated architecture -->
+      <h3>The Complete Picture</h3>
+      <p>Put every step together and you get the architecture that powers most large-scale services. Notice that nothing here is exotic &mdash; it is the same handful of patterns, layered so each tier can scale and fail independently.</p>
+      <div class="diagram-container">
+        <h3 class="diagram-title">A Fully Scaled Architecture</h3>
+        <svg viewBox="0 0 900 520" class="arch-diagram" role="img" aria-label="Complete architecture showing users, DNS, CDN, load balancer, stateless web servers, cache, primary and replica databases, message queue, and workers">
+          <defs>
+            <marker id="cfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-arrow)"/></marker>
+            <marker id="cfg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--dg-db)"/></marker>
+          </defs>
+          <g class="diagram-node"><rect x="10" y="220" width="100" height="50" rx="25" fill="var(--dg-client)"/><text x="60" y="250" text-anchor="middle" fill="var(--dg-node-label)" font-size="13" font-weight="600">Users</text></g>
+          <g class="diagram-node"><rect x="160" y="140" width="90" height="44" rx="8" fill="var(--dg-dns)"/><text x="205" y="167" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="600">DNS</text></g>
+          <g class="diagram-node"><rect x="160" y="300" width="90" height="44" rx="8" fill="var(--dg-cdn)"/><text x="205" y="327" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="600">CDN</text></g>
+          <line x1="110" y1="235" x2="158" y2="170" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#cfa)"/>
+          <line x1="110" y1="255" x2="158" y2="315" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#cfa)"/>
+          <line x1="110" y1="245" x2="300" y2="245" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#cfa)"/>
+          <g class="diagram-node"><rect x="302" y="218" width="120" height="54" rx="10" fill="var(--dg-lb)"/><text x="362" y="240" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="600">Load</text><text x="362" y="256" text-anchor="middle" fill="var(--dg-node-label)" font-size="11" font-weight="600">Balancer</text></g>
+          <g class="diagram-node"><rect x="475" y="170" width="110" height="46" rx="8" fill="var(--dg-server)"/><text x="530" y="198" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="600">Web Server 1</text></g>
+          <g class="diagram-node"><rect x="475" y="270" width="110" height="46" rx="8" fill="var(--dg-server)"/><text x="530" y="298" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="600">Web Server 2</text></g>
+          <line x1="422" y1="235" x2="473" y2="198" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#cfa)"/>
+          <line x1="422" y1="255" x2="473" y2="288" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#cfa)"/>
+          <g class="diagram-node"><rect x="640" y="130" width="100" height="46" rx="8" fill="var(--dg-cache)"/><text x="690" y="158" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="600">Cache</text></g>
+          <line x1="585" y1="185" x2="638" y2="160" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#cfa)"/>
+          <g class="diagram-node"><rect x="640" y="220" width="100" height="46" rx="8" fill="var(--dg-db)"/><text x="690" y="240" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" font-weight="600">Primary DB</text><text x="690" y="254" text-anchor="middle" fill="var(--dg-node-label)" font-size="9">(writes)</text></g>
+          <g class="diagram-node"><rect x="640" y="310" width="100" height="46" rx="8" fill="var(--dg-db)"/><text x="690" y="330" text-anchor="middle" fill="var(--dg-node-label)" font-size="10" font-weight="600">Replica DB</text><text x="690" y="344" text-anchor="middle" fill="var(--dg-node-label)" font-size="9">(reads)</text></g>
+          <line x1="585" y1="198" x2="638" y2="238" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#cfa)"/>
+          <line x1="585" y1="293" x2="638" y2="330" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#cfa)"/>
+          <line x1="690" y1="266" x2="690" y2="308" stroke="var(--dg-db)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#cfg)"/>
+          <g class="diagram-node"><rect x="475" y="390" width="130" height="46" rx="8" fill="var(--dg-queue)"/><text x="540" y="418" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="600">Message Queue</text></g>
+          <g class="diagram-node"><rect x="660" y="390" width="100" height="46" rx="8" fill="var(--dg-worker)"/><text x="710" y="418" text-anchor="middle" fill="var(--dg-node-label)" font-size="12" font-weight="600">Workers</text></g>
+          <line x1="530" y1="316" x2="530" y2="388" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#cfa)"/>
+          <line x1="605" y1="413" x2="658" y2="413" stroke="var(--dg-arrow)" stroke-width="2" marker-end="url(#cfa)"/>
+          <text x="362" y="210" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-style="italic">distributes traffic</text>
+          <text x="690" y="285" text-anchor="middle" fill="var(--dg-db)" font-size="9" font-style="italic">replication</text>
+          <text x="690" y="120" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-style="italic">Redis / Memcached</text>
+        </svg>
+      </div>
 
       <!-- Collapsible deep dive -->
       <div class="collapsible-section">
@@ -750,7 +992,7 @@ Annual = 235 TB * 365 ≈ 86 PB/year (before transcoding to multiple resolutions
 
       <!-- Common Mistakes -->
       <h3>Common Mistakes to Avoid</h3>
-      <table class="comparison-table">
+      <div class="table-scroll"><table class="comparison-table">
         <thead>
           <tr><th>Mistake</th><th>Why It Hurts</th><th>What to Do Instead</th></tr>
         </thead>
@@ -763,7 +1005,7 @@ Annual = 235 TB * 365 ≈ 86 PB/year (before transcoding to multiple resolutions
           <tr><td>Spending too long on one component</td><td>You end up with a detailed cache design but no database or API design</td><td>Time-box each section; cover breadth before depth</td></tr>
           <tr><td>Forgetting about non-functional requirements</td><td>A system that works but has no monitoring, no failover, and no security is not production-ready</td><td>Address availability, monitoring, security, and scaling in the wrap-up</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <!-- Time Management -->
       <h3>Time Management for a 45-Minute Interview</h3>
@@ -1114,7 +1356,7 @@ class SlidingWindowCounter {
 
       <!-- Comparison Table -->
       <h3>Algorithm Comparison</h3>
-      <table class="comparison-table">
+      <div class="table-scroll"><table class="comparison-table">
         <thead>
           <tr><th>Algorithm</th><th>Memory Per Client</th><th>Accuracy</th><th>Allows Bursts</th><th>Pros</th><th>Cons</th></tr>
         </thead>
@@ -1160,7 +1402,7 @@ class SlidingWindowCounter {
             <td>Slight approximation (assumes even distribution)</td>
           </tr>
         </tbody>
-      </table>
+      </table></div>
 
       <div class="callout callout-info">
         <p><strong>Which to choose?</strong> For most use cases, the <strong>token bucket</strong> or <strong>sliding window counter</strong> is the best choice. Token bucket is ideal when you want to allow controlled bursts (API rate limiting). Sliding window counter is ideal when you want smooth, accurate rate limiting without the boundary problem. The leaking bucket is useful when you need a strictly constant output rate. Avoid the fixed window counter for production use due to the boundary problem, and avoid the sliding window log for high-volume scenarios due to memory cost.</p>
@@ -1206,7 +1448,7 @@ end</code></pre>
       <h3>Rate Limiting Rules, Headers, and Client Communication</h3>
       <p>A well-designed rate limiter communicates clearly with clients through HTTP headers. When a request is allowed, include headers that tell the client how much of their quota remains. When a request is rejected, return HTTP status 429 with a Retry-After header telling the client when to try again. This transparency helps well-behaved clients manage their own request patterns and reduces unnecessary retry storms.</p>
 
-      <table class="comparison-table">
+      <div class="table-scroll"><table class="comparison-table">
         <thead>
           <tr><th>HTTP Header</th><th>Purpose</th><th>Example Value</th></tr>
         </thead>
@@ -1216,7 +1458,7 @@ end</code></pre>
           <tr><td><code>X-Ratelimit-Reset</code></td><td>Unix timestamp when the window resets</td><td><code>1625097600</code></td></tr>
           <tr><td><code>Retry-After</code></td><td>Seconds to wait before retrying (on 429 response)</td><td><code>23</code></td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <p>Rate limiting rules are typically stored in a configuration file or a rules engine database, not hardcoded. A rules engine allows operations teams to update rate limits without redeploying code. Rules can be scoped at multiple levels: per API endpoint, per user tier (free vs. paid), per IP address, or per API key. For example: free users get 60 requests per minute, paid users get 600, and a specific high-traffic endpoint might have its own lower limit regardless of user tier.</p>
 
@@ -1378,7 +1620,7 @@ end</code></pre>
       <p>Virtual nodes also enable elegant handling of heterogeneous hardware. If server S-A has twice the capacity of server S-B (more memory, faster CPU, larger disk), you simply give S-A twice as many virtual nodes — say 200 for S-A and 100 for S-B. S-A will then own approximately twice the arc of the ring and receive roughly twice as many keys, proportional to its capacity. This is how systems like Cassandra handle mixed-generation hardware in the same cluster without manual configuration of data placement.</p>
       <p>The trade-off of virtual nodes is increased memory usage for the ring metadata and slightly longer lookup times. With N physical servers and V virtual nodes each, the ring has N * V entries. For 200 servers with 200 virtual nodes each, that is 40,000 entries in the sorted array — trivial in terms of memory (a few hundred kilobytes) and still fast for binary search (log2(40000) is about 15 comparisons). In practice, the benefits of even distribution far outweigh this small overhead.</p>
 
-      <table class="comparison-table">
+      <div class="table-scroll"><table class="comparison-table">
         <thead>
           <tr><th>Aspect</th><th>Simple Hash (Modulo)</th><th>Consistent Hashing</th></tr>
         </thead>
@@ -1391,7 +1633,7 @@ end</code></pre>
           <tr><td>Implementation complexity</td><td>Trivial</td><td>Moderate (sorted array, virtual nodes)</td></tr>
           <tr><td>Best use case</td><td>Fixed-size server pools that never change</td><td>Dynamic server pools, distributed caches, databases</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <div class="collapsible-section">
         <button class="collapsible-toggle" aria-expanded="false">
@@ -1516,7 +1758,7 @@ end</code></pre>
       <p>If <strong>W + R > N</strong>, the read quorum and write quorum overlap, guaranteeing that at least one replica in the read set has the latest write — this provides strong consistency. For example, with N=3, W=2, R=2: a write succeeds once 2 of 3 replicas confirm it, and a read queries 2 of 3 replicas. At least one of the read replicas must have seen the latest write, so the client always gets fresh data. Conversely, with N=3, W=1, R=1: a write returns success after just one replica confirms, and a read returns data from just one replica. This provides the lowest latency but only eventual consistency — the read might hit a replica that has not yet received the latest write.</p>
       <p>The beauty of the quorum approach is its tunability. For a write-heavy workload where low write latency is critical, you might choose W=1, R=3 (fast writes, slower but consistent reads). For a read-heavy workload, W=3, R=1 gives the fastest reads. For balanced strong consistency, W=2, R=2 with N=3 is a common choice. The operator can tune these per-table or even per-request in some systems, providing fine-grained control over the consistency-latency trade-off.</p>
 
-      <table class="comparison-table">
+      <div class="table-scroll"><table class="comparison-table">
         <thead>
           <tr><th>Aspect</th><th>Strong Consistency</th><th>Eventual Consistency</th></tr>
         </thead>
@@ -1529,7 +1771,7 @@ end</code></pre>
           <tr><td>Availability during partitions</td><td>May reject requests (CP behavior)</td><td>Continues serving (AP behavior)</td></tr>
           <tr><td>Use cases</td><td>Financial transactions, inventory counts</td><td>Social feeds, user profiles, analytics</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <h3>Conflict Resolution with Vector Clocks</h3>
       <p>When multiple clients write to the same key concurrently (or when replicas diverge during a network partition), conflicts arise. The system needs a mechanism to detect and resolve these conflicts. Vector clocks provide this mechanism by tracking the causal history of each value.</p>
@@ -1804,7 +2046,7 @@ class SnowflakeGenerator {
         return ts</code></pre>
       </div>
 
-      <table class="comparison-table">
+      <div class="table-scroll"><table class="comparison-table">
         <thead>
           <tr><th>Approach</th><th>Uniqueness</th><th>Time Sortable</th><th>Size</th><th>Throughput</th><th>Coordination</th><th>Complexity</th></tr>
         </thead>
@@ -1814,7 +2056,7 @@ class SnowflakeGenerator {
           <tr><td>Ticket Server</td><td>Yes</td><td>Yes</td><td>64 bits</td><td>Limited by DB (~10K/s)</td><td>Per request</td><td>Low</td></tr>
           <tr><td>Snowflake</td><td>Yes</td><td>Yes</td><td>64 bits</td><td>~4M/s per machine</td><td>None at runtime</td><td>Moderate</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <h3>Clock Synchronization and NTP</h3>
       <p>The Snowflake approach depends critically on the system clock being reasonably accurate, since the timestamp is baked into every ID. In a distributed environment, clocks on different machines drift apart over time. Network Time Protocol (NTP) synchronizes clocks across machines to within a few milliseconds of a reference time source, which is sufficient for Snowflake's purposes since IDs are unique within a millisecond thanks to the sequence number.</p>
@@ -2033,7 +2275,7 @@ function fromBase62(shortCode):
 // toBase62(3500000000000) → "zzzzzz" (7 chars max)</code></pre>
       </div>
 
-      <table class="comparison-table">
+      <div class="table-scroll"><table class="comparison-table">
         <thead>
           <tr><th>Aspect</th><th>Hash Function (MD5/SHA)</th><th>Base62 Conversion</th></tr>
         </thead>
@@ -2045,7 +2287,7 @@ function fromBase62(shortCode):
           <tr><td>Predictability</td><td>Hard to guess next code</td><td>Sequential codes may be guessable</td></tr>
           <tr><td>Implementation complexity</td><td>Moderate (collision handling)</td><td>Low (simple math)</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <h3>301 vs 302 Redirects</h3>
       <p>When a user clicks a short link, the server responds with an HTTP redirect. The choice between 301 and 302 status codes is more significant than it might seem. A <strong>301 (Moved Permanently)</strong> tells the browser that the short URL permanently maps to the long URL. The browser caches this redirect and will go directly to the long URL on subsequent clicks, bypassing your server entirely. This reduces server load but means you cannot track repeat clicks from the same browser.</p>
@@ -2541,7 +2783,7 @@ UserPreferences {
       <p>Measuring notification effectiveness is crucial for optimizing user engagement. The analytics pipeline tracks several metrics at each stage of the notification lifecycle: <strong>Send rate</strong> — how many notifications were sent (total and per channel). <strong>Delivery rate</strong> — how many were successfully delivered to the provider (APNs might reject invalid tokens, email might bounce). <strong>Open rate</strong> — how many notifications were opened or seen by the user (tracked via the app for push, via tracking pixels for email). <strong>Click-through rate (CTR)</strong> — how many users took the intended action (tapped the push notification, clicked a link in the email). <strong>Unsubscribe rate</strong> — how many users opted out after receiving the notification.</p>
       <p>These events flow through the Analytics Event Queue into a time-series database or data warehouse. Dashboards display real-time metrics broken down by notification type, channel, user segment, and time period. A/B testing can be layered on top: send variant A of a notification to 50% of users and variant B to the other 50%, then compare open rates and CTR to determine which performs better. This data-driven approach to notification optimization is a hallmark of mature notification systems.</p>
 
-      <table class="comparison-table">
+      <div class="table-scroll"><table class="comparison-table">
         <thead>
           <tr><th>Aspect</th><th>Push (iOS/Android)</th><th>SMS</th><th>Email</th></tr>
         </thead>
@@ -2554,7 +2796,7 @@ UserPreferences {
           <tr><td>Best for</td><td>Real-time engagement, social, transactional</td><td>2FA codes, critical alerts, confirmations</td><td>Digests, marketing, detailed content</td></tr>
           <tr><td>Failure modes</td><td>Invalid token, opt-out</td><td>Invalid number, carrier block</td><td>Bounce, spam filter</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <div class="collapsible-section">
         <button class="collapsible-toggle" aria-expanded="false">
@@ -2738,7 +2980,7 @@ UserPreferences {
       <p>Modern news feeds are ranked by predicted relevance rather than shown in strict chronological order. The ranking service scores each candidate post using a machine learning model that considers hundreds of features, including: the user's historical interactions with the author (do they frequently like this person's posts?), the post's engagement velocity (how many likes and comments has it accumulated in the first few minutes?), content type affinity (does this user prefer photos over text posts?), recency (newer posts get a boost), and social proof (did the user's close friends interact with this post?).</p>
       <p>The ranking pipeline operates in real time on the merged candidate set. After the Feed Service retrieves post IDs from the cache and merges in celebrity posts, it sends the candidate list (typically 200-500 post IDs) to the Ranking Service. The Ranking Service fetches features for each candidate, runs inference on a lightweight model (often a gradient-boosted tree or a small neural network optimized for low latency), and returns the candidates sorted by predicted engagement probability. The Feed Service then takes the top 20-50 posts and returns them to the client.</p>
 
-      <table class="comparison-table">
+      <div class="table-scroll"><table class="comparison-table">
         <thead>
           <tr><th>Aspect</th><th>Fanout on Write (Push)</th><th>Fanout on Read (Pull)</th><th>Hybrid</th></tr>
         </thead>
@@ -2752,7 +2994,7 @@ UserPreferences {
           <tr><td>Implementation complexity</td><td>Moderate</td><td>Moderate</td><td>High (two paths + threshold logic)</td></tr>
           <tr><td>Best for</td><td>Users with small followings</td><td>Celebrity / high-follower accounts</td><td>Production systems at scale</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <div class="code-block">
         <pre><code>// News Feed: Fanout on Write + Retrieval - Pseudocode
@@ -2903,7 +3145,7 @@ function getFeed(userId, cursor, pageSize=20):
       <p><strong>Long polling</strong> improves on this by having the server hold the connection open until there is actually data to send. The client sends a request, and instead of responding immediately with "no new messages," the server keeps the connection open for up to 30-60 seconds. If a message arrives during that window, the server responds immediately with the message. If the timeout expires with no new messages, the server sends an empty response and the client immediately reconnects. Long polling reduces wasted requests dramatically but still has overhead — each response requires a new HTTP connection, and the server must manage many open connections that might time out.</p>
       <p><strong>WebSockets</strong> are the gold standard for real-time chat. A WebSocket connection starts as a regular HTTP request with an "Upgrade" header. If the server agrees, the connection is upgraded to a persistent, full-duplex TCP connection. Both client and server can send data at any time without the overhead of HTTP headers — a WebSocket frame has just 2-6 bytes of overhead compared to hundreds of bytes for HTTP headers. The connection stays open for the entire session (minutes to hours), and messages flow instantly in both directions. WebSockets are the correct choice for any chat system at scale.</p>
 
-      <table class="comparison-table">
+      <div class="table-scroll"><table class="comparison-table">
         <thead>
           <tr><th>Aspect</th><th>Polling</th><th>Long Polling</th><th>WebSockets</th></tr>
         </thead>
@@ -2917,7 +3159,7 @@ function getFeed(userId, cursor, pageSize=20):
           <tr><td>Implementation complexity</td><td>Simple</td><td>Moderate (timeout management)</td><td>Higher (connection lifecycle, reconnection)</td></tr>
           <tr><td>Best for</td><td>Low-frequency updates, simple clients</td><td>Moderate real-time needs, fallback</td><td>Real-time chat, gaming, collaboration</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <div class="diagram-container">
         <h3 class="diagram-title">Chat System Architecture</h3>
@@ -3358,7 +3600,7 @@ class Trie {
       <p><strong>Browser caching</strong> exploits the hierarchical nature of prefixes. If the client has already received suggestions for "sys," and the user types "syst," the client can filter the cached "sys" results locally — any suggestion that starts with "sys" and does not contain "syst" can be removed, and the remaining results are valid suggestions for "syst." This avoids a network roundtrip entirely. The client maintains a small LRU cache of recent prefix-to-suggestions mappings, typically capped at 100-200 entries. Combined with debouncing, browser caching reduces backend traffic by 80-90%.</p>
       <p><strong>Minimum prefix length</strong> of 2 characters is enforced by the client. Single-character prefixes like "a" or "t" would return extremely generic suggestions and generate high fan-out on the trie. By requiring at least 2 characters before triggering autocomplete, the system avoids the most expensive (and least useful) queries. The client also cancels in-flight requests when the user types a new character — if a request for "sy" is still pending when the user types "sys," the "sy" request is aborted to prevent stale results from momentarily appearing before being replaced.</p>
 
-      <table class="comparison-table">
+      <div class="table-scroll"><table class="comparison-table">
         <thead>
           <tr><th>Aspect</th><th>Full Trie Rebuild (Weekly)</th><th>Incremental Trie Update (Daily)</th></tr>
         </thead>
@@ -3372,7 +3614,7 @@ class Trie {
           <tr><td>Trending queries</td><td>Delayed — waits for next weekly build</td><td>Captured within 24 hours</td></tr>
           <tr><td>Best used for</td><td>Baseline accuracy, consistency reset</td><td>Freshness between full rebuilds</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <h3>Scaling the Autocomplete System</h3>
       <p><strong>Sharding by prefix</strong> is the primary strategy for distributing the trie across multiple servers when it exceeds the memory of a single machine. The simplest approach partitions by the first character of the prefix: all queries starting with 'a' go to Shard 1, queries starting with 'b' to Shard 2, and so on. This is straightforward but creates imbalanced shards — the 's' shard will be much larger than the 'x' shard because more English words start with 's'. A better approach uses two-character prefix ranges: "aa-ag" on Shard 1, "ah-ao" on Shard 2, etc., with shard boundaries tuned based on actual query distribution to achieve balanced load.</p>
@@ -3535,7 +3777,7 @@ function scheduleDAG(dag):
       <p>The ABR system works as follows. The transcoding pipeline produces the encoded video segments at each quality level and generates a <strong>manifest file</strong> (an M3U8 playlist for HLS, or an MPD document for DASH) that describes all available quality levels and their segment URLs. When the viewer presses play, the player first fetches the manifest to learn what quality options exist. It then begins downloading segments sequentially, starting with a conservative quality level. After each segment download, the player measures the effective bandwidth (segment size divided by download time) and decides which quality to request for the next segment. If the last segment downloaded faster than real-time playback, the player can upgrade quality; if it downloaded slower, the player downgrades to avoid buffering.</p>
       <p>The chunk-based architecture is elegant because it requires no special server-side infrastructure — segments are static files served over plain HTTP, which means standard CDN infrastructure works perfectly. The player maintains a playback buffer (typically 15-30 seconds of video ahead of the current position). As long as the buffer stays above a minimum threshold (e.g., 5 seconds), playback continues smoothly even through brief network interruptions. If the buffer drops below the threshold, the player aggressively downgrades quality to refill the buffer quickly. This buffer management strategy is what makes video playback feel smooth even on variable-quality mobile connections.</p>
 
-      <table class="comparison-table">
+      <div class="table-scroll"><table class="comparison-table">
         <thead>
           <tr><th>Aspect</th><th>HLS (HTTP Live Streaming)</th><th>DASH (Dynamic Adaptive Streaming over HTTP)</th></tr>
         </thead>
@@ -3552,7 +3794,7 @@ function scheduleDAG(dag):
           <tr><td>Adoption</td><td>Dominant on Apple devices, widely supported</td><td>Dominant on Android, smart TVs, web players</td></tr>
           <tr><td>Best used for</td><td>Apple ecosystem, broad compatibility</td><td>Multi-platform, codec flexibility, open standard</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <div class="diagram-container">
         <h3 class="diagram-title">Video Platform Architecture — Upload and Streaming Pipelines</h3>
@@ -3934,7 +4176,7 @@ function scheduleDAG(dag):
         <p><strong>Tip:</strong> In an interview, emphasize that blocks are never modified in place — they are immutable. New blocks are written and the metadata is updated to point to the new blocks. This immutability is what makes versioning, deduplication, and concurrent access safe. It mirrors the same principle used by Git (content-addressed objects) and modern copy-on-write filesystems like ZFS and Btrfs.</p>
       </div>
 
-      <table class="comparison-table">
+      <div class="table-scroll"><table class="comparison-table">
         <thead>
           <tr><th>Aspect</th><th>Block-Level Sync</th><th>Full-File Sync</th></tr>
         </thead>
@@ -3948,7 +4190,7 @@ function scheduleDAG(dag):
           <tr><td>Resume After Interruption</td><td>Resume from last uploaded block</td><td>Restart entire file upload</td></tr>
           <tr><td>Metadata Overhead</td><td>Block lists per file version</td><td>Minimal — only file-level metadata</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <div class="code-block">
         <pre><code>// Block-level sync algorithm pseudocode
