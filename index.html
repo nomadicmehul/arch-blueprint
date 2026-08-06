@@ -158,6 +158,14 @@
           </div>
           <p>When a user types a URL into their browser, the request flow looks like this: the browser asks a DNS resolver to convert the domain name into an IP address. The DNS server returns the IP of your single server. The browser then sends an HTTP request directly to that IP. Your server &mdash; running a web framework, application code, and a database process &mdash; handles everything and returns an HTML response.</p>
           <p>This all-in-one setup is the simplest possible architecture. The web server, application tier, and database all share the same CPU, memory, and disk. It works well when you have fewer than a hundred concurrent users. But as traffic grows, the database queries start competing with your application logic for CPU cycles. A long-running query can block web requests. A memory-hungry report can cause the application to swap to disk.</p>
+          <p>Two kinds of clients typically talk to this server: web browsers (which receive HTML/JavaScript to render) and mobile apps (which usually exchange compact JSON over HTTP). A request like <code>GET /v1/users/12</code> returns a small structured payload rather than a full page:</p>
+          <div class="code-block"><pre><code><span class="cm">// GET /v1/users/12  →  200 OK</span>
+{
+  <span class="str">"id"</span>: <span class="num">12</span>,
+  <span class="str">"name"</span>: <span class="str">"Ada Lovelace"</span>,
+  <span class="str">"email"</span>: <span class="str">"ada@example.com"</span>,
+  <span class="str">"created_at"</span>: <span class="str">"2026-01-04T10:22:00Z"</span>
+}</code></pre></div>
         </div>
 
         <!-- STEP 2: Separate the database -->
@@ -307,6 +315,7 @@
           <p>Most real-world applications are read-heavy &mdash; the ratio of reads to writes is often 10:1 or higher. A single database server can become a bottleneck not because of write volume but because too many read queries are competing for connections and CPU time. Database replication addresses this by maintaining multiple copies of the database: one primary (master) that handles all writes, and one or more replicas (slaves) that handle read traffic.</p>
           <p>Here is how it works step by step. When the application performs a write operation (INSERT, UPDATE, DELETE), it goes to the primary database. The primary records the change in a binary log (or write-ahead log). Each replica continuously reads from this log and applies the same changes to its own data, staying in sync with the primary. When the application performs a read query (SELECT), it goes to one of the replicas. Since reads are distributed across multiple replicas, the system can handle many more concurrent read queries than a single server could.</p>
           <p>The key failure scenarios you must understand are what happens when different components go down. <strong>When a replica fails:</strong> the remaining replicas absorb its read traffic. If there is only one replica, read queries are temporarily routed to the primary until the failed replica is replaced. <strong>When the primary fails:</strong> this is more serious. One of the replicas must be promoted to become the new primary. This process involves stopping replication on the chosen replica, pointing all other replicas to the new primary, and updating the application's write connection string. The tricky part is that the promoted replica may be slightly behind the old primary (replication lag), so some very recent writes may be lost. Techniques like semi-synchronous replication (where the primary waits for at least one replica to acknowledge each write) can minimize this data loss window.</p>
+          <p>The single-primary model above is the most common, but two variants come up in interviews. <strong>Multi-master replication</strong> lets more than one node accept writes, which improves write availability but forces you to resolve conflicting concurrent writes (last-write-wins, version vectors, or application-level merges). <strong>Circular replication</strong> chains nodes so each replicates to the next in a ring. Both add complexity and are usually reserved for multi-region write locality — reach for them only when a single primary is a proven bottleneck.</p>
           <div class="callout callout-warn">
             <p><strong>Warning:</strong> Replication lag is the silent killer of read replicas. If your application reads from a replica immediately after writing to the primary, it may get stale data. Common solutions include "read-your-own-writes" consistency, where the application reads from the primary for a short window after performing a write, and from replicas otherwise.</p>
           </div>
@@ -755,6 +764,10 @@ function getShardForUser(userId, totalShards) {
 
       <p>Most internet services target four nines (99.99%) availability, which allows about 52 minutes of downtime per year. Achieving five nines or higher requires extraordinary investment in redundancy, automated failover, and testing — it is typically only seen in critical infrastructure like financial trading systems or emergency services. When you state an availability target in an interview, understand what it implies for your architecture: four nines means no single point of failure anywhere, health checks every few seconds, and automatic failover that completes in under a minute.</p>
 
+      <div class="callout callout-info">
+        <p><strong>What an SLA actually is:</strong> These availability numbers are the language of the <strong>Service Level Agreement (SLA)</strong> — the formal, often contractual, uptime a provider commits to. Cloud providers publish SLAs for each managed service (for example, AWS, Google Cloud, and Azure typically guarantee <strong>99.9%+</strong> for core compute and storage), and they pay out service credits when they miss the target. Two related terms are worth keeping straight: an <strong>SLO</strong> (Service Level Objective) is the internal goal your team aims for — usually stricter than the customer-facing SLA to leave headroom — and an <strong>SLI</strong> (Service Level Indicator) is the measured value (e.g., the actual monthly uptime) you compare against the objective. In an interview, quoting a concrete SLA target signals that you understand availability is a business commitment, not just an engineering aspiration.</p>
+      </div>
+
       <!-- Estimation Example 1: Twitter QPS and Storage -->
       <h3>Worked Example: Estimating QPS and Storage for a Social Feed</h3>
       <p>Let us walk through a realistic estimation exercise. Suppose we are building a social media service similar to a microblogging platform and need to estimate the query load and storage requirements.</p>
@@ -961,6 +974,24 @@ Annual = 235 TB * 365 ≈ 86 PB/year (before transcoding to multiple resolutions
         <p><strong>Common Mistake:</strong> Asking zero questions and immediately drawing boxes on the whiteboard. This tells the interviewer you make assumptions without validating them — a dangerous trait in a senior engineer. Even if you think you understand the problem, ask at least 3-4 clarifying questions.</p>
       </div>
 
+      <p>Questions in a list are easy to memorize but hard to <em>use</em>. Here is how the exchange actually sounds for a concrete prompt — <strong>"Design a news feed system"</strong> — which we will carry through all four steps below.</p>
+
+      <div class="dialogue">
+        <div class="dialogue-title">Step 1 · Scoping the news feed</div>
+        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">Is this a mobile app, a web app, or both?</span></div>
+        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">Both.</span></div>
+        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">What are the most important features? Can I assume: a user posts, and sees a feed of posts from people they follow?</span></div>
+        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">Yes — publishing a post and viewing the feed are the two we care about.</span></div>
+        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">How many daily active users should I design for, and how many people might one user follow?</span></div>
+        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">About 10 million DAU, and assume up to ~5,000 friends per user.</span></div>
+        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">Does the feed need to be ranked by relevance, or is reverse-chronological order fine?</span></div>
+        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">Reverse-chronological is fine for now — keep ranking out of scope.</span></div>
+        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">Can posts contain media, and roughly how fresh does the feed need to be?</span></div>
+        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">Text and images. A few seconds of delay before a post appears is acceptable.</span></div>
+      </div>
+
+      <p>In four short questions you have pinned down the two features, the scale (10M DAU, 5K fan-out), the consistency bar (seconds of staleness is fine → eventual consistency), and the ordering (chronological, no ranking). <strong>That is your scope.</strong> Everything downstream — the estimation, the API, the fan-out strategy — flows from these answers, which is why the three minutes spent here are the highest-leverage minutes of the interview.</p>
+
       <!-- Step 2 Detail -->
       <h3>Step 2: Propose a High-Level Design (10-15 minutes)</h3>
       <p>Now that you understand the requirements, sketch the big picture. Draw the major components on the whiteboard: clients, load balancers, web servers, application services, databases, caches, message queues, and any third-party services. Connect them with arrows showing data flow. This gives both you and the interviewer a shared mental model to work from.</p>
@@ -1006,6 +1037,19 @@ Annual = 235 TB * 365 ≈ 86 PB/year (before transcoding to multiple resolutions
           <tr><td>Forgetting about non-functional requirements</td><td>A system that works but has no monitoring, no failover, and no security is not production-ready</td><td>Address availability, monitoring, security, and scaling in the wrap-up</td></tr>
         </tbody>
       </table></div>
+
+      <p>The mistakes table is the "don't" list. The positive counterpart is just as important — interviewers are actively looking for these behaviors:</p>
+      <div class="callout callout-tip">
+        <p><strong>Do:</strong></p>
+        <ul>
+          <li>Ask clarifying questions first, then restate the scope you heard back to the interviewer.</li>
+          <li>Propose more than one approach and compare them out loud, rather than committing to the first idea.</li>
+          <li>Lead the conversation, but check in for buy-in at each transition ("Shall I go deeper on the data model?").</li>
+          <li>Do the back-of-the-envelope math — it justifies the components you draw.</li>
+          <li>Bounce ideas off the interviewer; treat them as a collaborator, not an examiner.</li>
+          <li>When you get stuck, say what you're thinking and reason toward an answer — never go silent, and never give up.</li>
+        </ul>
+      </div>
 
       <!-- Time Management -->
       <h3>Time Management for a 45-Minute Interview</h3>
@@ -1506,9 +1550,19 @@ end</code></pre>
       </table></div>
 
       <p>Rate limiting rules are typically stored in a configuration file or a rules engine database, not hardcoded. A rules engine allows operations teams to update rate limits without redeploying code. Rules can be scoped at multiple levels: per API endpoint, per user tier (free vs. paid), per IP address, or per API key. For example: free users get 60 requests per minute, paid users get 600, and a specific high-traffic endpoint might have its own lower limit regardless of user tier.</p>
+      <p>Reading those rules from disk or a database on <em>every</em> request would be far too slow. The common pattern is to keep the rules on disk (or in a config service) and have a background <strong>worker process periodically pull them into an in-memory cache</strong> that the rate-limiter middleware reads on the hot path. An operator edits a rule; the worker picks up the change within its refresh interval (say, a few seconds) and the new limit takes effect fleet-wide without a redeploy and without adding latency to requests.</p>
 
       <div class="callout callout-warn">
         <p><strong>Design Decision: What to do when rate limiter is unavailable.</strong> If Redis goes down or the rate limiter middleware crashes, you have two options. <strong>Fail open:</strong> allow all requests through without rate limiting. This keeps the service available but removes protection. <strong>Fail closed:</strong> reject all requests until the rate limiter recovers. This is safer for protecting downstream services but causes a complete outage. Most teams choose fail open because availability usually trumps perfect rate limiting, and they mitigate the risk with other defenses (WAF, auto-scaling).</p>
+      </div>
+
+      <div class="callout callout-info">
+        <p><strong>Which OSI layer?</strong> Everything above rate-limits at the <strong>application layer (Layer 7)</strong> — it inspects the HTTP request, the user/API key, and the endpoint, which is where per-user quotas belong. You can <em>also</em> rate-limit far lower, at the <strong>network/IP layer (Layer 3/4)</strong> — for example with <code>iptables</code> rules or a cloud firewall that drops packets from an IP exceeding a raw packet rate. Layer-3 limiting is blunt (it only sees IP addresses, not users) but cheap and effective against volumetric floods, so the two layers are complementary: the network layer absorbs crude DDoS traffic, and the application layer enforces business rules.</p>
+      </div>
+
+      <div class="interview-tip">
+        <div class="interview-tip-header">Client-side best practices</div>
+        <p>A good design also assumes clients that <em>want</em> to behave. Well-built API clients: cache responses so they don't re-request unchanged data; read the <code>X-Ratelimit-Remaining</code> header and slow themselves down as they approach the limit; and on a <code>429</code>, honor <code>Retry-After</code> with exponential backoff plus jitter instead of retrying immediately. Mentioning this shows you see rate limiting as a two-sided contract, not just a wall the server puts up.</p>
       </div>
 
       <!-- Deep Dive: Collapsible -->
@@ -1692,6 +1746,7 @@ end</code></pre>
 
       <h3>How the Hash Ring Works</h3>
       <p>Consistent hashing maps both servers and keys onto a circular number space — a ring — that ranges from 0 to 2^32 minus 1. The idea is simple: hash each server's identifier (such as its IP address or hostname) to get a position on this ring, and hash each key to get another position on the ring. To determine which server owns a given key, start at the key's position on the ring and walk clockwise until you encounter the first server. That server is the owner of the key.</p>
+      <p>We use a 0 to 2<sup>32</sup> range here for readable diagrams, but the classic formulation (and most textbook descriptions) uses <strong>SHA-1, whose output spans 0 to 2<sup>160</sup> − 1</strong>. The size of the space does not change the mechanics at all — it only needs to be large enough that hash collisions are astronomically unlikely — so don't be thrown when you see the ring described as a 160-bit space elsewhere.</p>
       <p>Let us walk through a concrete example. Suppose we have four servers: S-A, S-B, S-C, and S-D. We hash their IP addresses and place them on the ring. S-A lands at position 0 (top of the ring), S-B at position 90 degrees (right), S-C at 180 degrees (bottom), and S-D at 270 degrees (left). Now a key k1 hashes to a position between S-A and S-B. Walking clockwise from k1, the first server we encounter is S-B, so k1 is assigned to S-B. Similarly, k2 lands between S-B and S-C and is assigned to S-C, k3 between S-C and S-D goes to S-D, and k4 between S-D and S-A goes to S-A.</p>
       <p>In practice, the ring positions are not neatly spaced at 90-degree intervals. The hash function distributes positions pseudo-randomly, so servers end up at irregular positions around the ring. Each server is responsible for the arc of the ring between its predecessor and itself (going clockwise). The implementation typically stores server positions in a sorted array and uses binary search to find the next server clockwise from a given key position, yielding O(log N) lookup time.</p>
 
@@ -1700,9 +1755,13 @@ end</code></pre>
       <p>The same principle applies when removing a server. If S-B is removed, only the keys that were assigned to S-B need to move. They are reassigned to the next server clockwise from S-B's former position, which is S-C. All keys on S-A, S-C, and S-D are unaffected. Compare this with the modulo approach where removing one server from five causes roughly 80% of all keys to remap — consistent hashing moves only about 20% (the keys that belonged to the removed server).</p>
       <p>This minimal disruption property is what makes consistent hashing indispensable for distributed caches and databases. When a cache server goes down, you lose only that server's cached data, not the entire cache. When you scale up by adding servers, only a fraction of the data needs to be rebalanced, reducing the load on the system during topology changes and allowing the system to recover quickly.</p>
 
+      <div class="callout callout-tip">
+        <p><strong>Which keys actually move? Walk anti-clockwise.</strong> There's a simple rule for bounding exactly which keys are affected when the topology changes. When you <em>add</em> a server, the only keys that move are those in the arc from the new server's position <strong>counter-clockwise back to the previous server</strong> — those keys migrate from their old owner to the newcomer; everything else stays put. When you <em>remove</em> a server, the affected range is again its arc back to the previous server, and those keys move forward to the next server clockwise. Being able to name this range on a whiteboard — "only the keys between S-A and the new node S-E move" — is what separates memorizing consistent hashing from understanding it.</p>
+      </div>
+
       <h3>Virtual Nodes: Solving Uneven Distribution</h3>
       <p>With only a small number of physical servers on the ring, the distribution of keys can be very uneven. Imagine three servers that, by the luck of their hash values, end up clustered on one side of the ring. One server might own 60% of the ring's arc while another owns only 10%. This creates a severe hotspot — one server handles six times more data and traffic than another.</p>
-      <p>Virtual nodes solve this problem. Instead of placing each physical server at a single position on the ring, you place it at many positions — typically 100 to 200 virtual positions per physical server. For a server S-A, you might hash "S-A-0", "S-A-1", "S-A-2", all the way to "S-A-199", creating 200 positions on the ring. When a key maps to any of these virtual positions, it is assigned to the physical server S-A. With hundreds of virtual nodes per server, the positions are spread much more evenly around the ring, and the key distribution approaches uniform.</p>
+      <p>Virtual nodes solve this problem. Instead of placing each physical server at a single position on the ring, you place it at many positions — typically 100 to 200 virtual positions per physical server. For a server S-A, you might hash "S-A-0", "S-A-1", "S-A-2", all the way to "S-A-199", creating 200 positions on the ring. When a key maps to any of these virtual positions, it is assigned to the physical server S-A. With hundreds of virtual nodes per server, the positions are spread much more evenly around the ring, and the key distribution approaches uniform. To put a number on it: with roughly <strong>100 to 200 virtual nodes per server, the standard deviation of the load across servers falls to about 5–10% of the mean</strong> — more virtual nodes tighten the distribution further, at the cost of more ring metadata. That concrete trade-off (a few hundred vnodes buys you single-digit-percent imbalance) is a strong point to state in an interview.</p>
       <p>Virtual nodes also enable elegant handling of heterogeneous hardware. If server S-A has twice the capacity of server S-B (more memory, faster CPU, larger disk), you simply give S-A twice as many virtual nodes — say 200 for S-A and 100 for S-B. S-A will then own approximately twice the arc of the ring and receive roughly twice as many keys, proportional to its capacity. This is how systems like Cassandra handle mixed-generation hardware in the same cluster without manual configuration of data placement.</p>
       <p>The trade-off of virtual nodes is increased memory usage for the ring metadata and slightly longer lookup times. With N physical servers and V virtual nodes each, the ring has N * V entries. For 200 servers with 200 virtual nodes each, that is 40,000 entries in the sorted array — trivial in terms of memory (a few hundred kilobytes) and still fast for binary search (log2(40000) is about 15 comparisons). In practice, the benefits of even distribution far outweigh this small overhead.</p>
 
@@ -1729,7 +1788,7 @@ end</code></pre>
         <div class="collapsible-content">
           <p><strong>Amazon DynamoDB</strong> uses consistent hashing as the foundation of its data partitioning layer. Each partition of the database is assigned a range on the hash ring, and DynamoDB automatically rebalances partitions when nodes are added or removed. The system uses virtual nodes extensively to ensure even data distribution across the storage fleet.</p>
           <p><strong>Apache Cassandra</strong> assigns each node a set of tokens (virtual node positions) on the hash ring. The partition key of each row is hashed to determine which node owns it. When a new node joins the cluster, it takes ownership of a portion of the ring from existing nodes, and Cassandra streams only the affected data to the new node. The <code>num_tokens</code> configuration parameter controls how many virtual nodes each physical node has — the default is 256.</p>
-          <p><strong>CDN routing</strong> systems like Akamai use consistent hashing to determine which edge server should cache a given URL. When a user requests content, the CDN's routing layer hashes the URL and maps it to a specific edge server. If that server is unavailable, the request fails over to the next server on the ring. This ensures that popular content is not duplicated across every edge server but is cached predictably on a specific subset of servers, maximizing the effective cache capacity.</p>
+          <p><strong>CDN routing</strong> systems like Akamai use consistent hashing to determine which edge server should cache a given URL. When a user requests content, the CDN's routing layer hashes the URL and maps it to a specific edge server. If that server is unavailable, the request fails over to the next server on the ring. This ensures that popular content is not duplicated across every edge server but is cached predictably on a specific subset of servers, maximizing the effective cache capacity. Google's <strong>Maglev</strong> load balancer uses a consistent-hashing variant for the same reason — to keep connections pinned to the same backend even as the backend pool changes.</p>
           <p><strong>Load balancers</strong> such as HAProxy and Nginx support consistent hashing as a load-balancing algorithm. When configured with consistent hashing on a request attribute (like user ID or session cookie), the load balancer ensures that requests from the same user always go to the same backend server — useful for server-local caches or session affinity — while minimizing disruption when servers are added or removed.</p>
         </div>
       </div>
