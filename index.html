@@ -20,9 +20,9 @@
     <button id="sidebar-close" class="sidebar-close" aria-label="Close sidebar">&times;</button>
   </div>
   <ul class="nav-list">
-    <li><a href="#scaling" class="nav-link" data-chapter="1"><span class="nav-num">01</span> Scaling Fundamentals</a></li>
-    <li><a href="#estimation" class="nav-link" data-chapter="2"><span class="nav-num">02</span> Estimation Techniques</a></li>
-    <li><a href="#framework" class="nav-link" data-chapter="3"><span class="nav-num">03</span> Interview Framework</a></li>
+    <li><a href="#framework" class="nav-link" data-chapter="1"><span class="nav-num">01</span> Interview Framework</a></li>
+    <li><a href="#scaling" class="nav-link" data-chapter="2"><span class="nav-num">02</span> Scaling Fundamentals</a></li>
+    <li><a href="#estimation" class="nav-link" data-chapter="3"><span class="nav-num">03</span> Estimation Techniques</a></li>
     <li><a href="#rate-limiter" class="nav-link" data-chapter="4"><span class="nav-num">04</span> Rate Limiter</a></li>
     <li><a href="#consistent-hashing" class="nav-link" data-chapter="5"><span class="nav-num">05</span> Consistent Hashing</a></li>
     <li><a href="#kv-store" class="nav-link" data-chapter="6"><span class="nav-num">06</span> Key-Value Store</a></li>
@@ -82,10 +82,240 @@
   <!-- ===== CONTENT ===== -->
   <main class="content">
 
-    <!-- ==================== CHAPTER 1: SCALING ==================== -->
-    <section id="scaling" class="chapter">
+    <!-- ==================== CHAPTER 1: FRAMEWORK ==================== -->
+    <section id="framework" class="chapter">
       <div class="chapter-header">
         <span class="chapter-num">01</span>
+        <h2>A Framework for System Design Interviews</h2>
+      </div>
+
+      <p class="chapter-intro">System design interviews are open-ended by nature. Without a clear framework, it is easy to get lost or spend too much time on the wrong areas. A structured 4-step approach ensures you cover all bases, communicate effectively, and demonstrate the kind of systematic thinking that interviewers value.</p>
+      <p class="chapter-intro">Unlike coding interviews where there is usually one correct answer, system design interviews are conversations. The interviewer is evaluating how you think, how you communicate, how you handle ambiguity, and whether you can make reasonable trade-offs under constraints. There is no single "right" design — but there are clearly wrong approaches, and having no structure is the most common one.</p>
+      <p class="chapter-intro">This chapter breaks down each of the four steps in detail, provides concrete examples of what to say and what to ask, identifies common mistakes that sink candidates, and gives time management advice so you use your limited interview time wisely.</p>
+
+      <!-- Requirements -->
+      <div class="requirements">
+        <div class="req-box req-functional">
+          <h4>Functional Requirements</h4>
+          <ul>
+            <li>Gather and clarify problem requirements through structured questions</li>
+            <li>Produce a high-level architecture diagram with core components</li>
+            <li>Design detailed solutions for 2-3 critical components</li>
+            <li>Identify bottlenecks, failure modes, and potential improvements</li>
+          </ul>
+        </div>
+        <div class="req-box req-nonfunctional">
+          <h4>Non-Functional Requirements</h4>
+          <ul>
+            <li>Complete the design within a 45-60 minute interview window</li>
+            <li>Communicate clearly and collaborate with the interviewer throughout</li>
+            <li>Demonstrate trade-off analysis rather than prescriptive solutions</li>
+            <li>Show awareness of real-world production concerns</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 4-Step Diagram -->
+      <div class="diagram-container">
+        <h3 class="diagram-title">The 4-Step Framework</h3>
+        <svg viewBox="0 0 900 200" class="arch-diagram" role="img" aria-label="4-step interview framework: Understand, Design, Deep Dive, Wrap Up">
+          <defs>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--dg-server)"/></marker>
+          </defs>
+          <!-- Step 1 -->
+          <rect x="20" y="40" width="180" height="120" rx="12" fill="var(--dg-server)"/>
+          <text x="110" y="72" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Step 1</text>
+          <text x="110" y="92" text-anchor="middle" fill="#fff" font-size="12">Understand the</text>
+          <text x="110" y="108" text-anchor="middle" fill="#fff" font-size="12">Problem &amp; Scope</text>
+          <text x="110" y="140" text-anchor="middle" fill="#dbeafe" font-size="10">~5 min - Ask questions</text>
+          <!-- Arrow 1-2 -->
+          <line x1="200" y1="100" x2="235" y2="100" stroke="var(--dg-server)" stroke-width="3" marker-end="url(#arrowBlue)"/>
+          <!-- Step 2 -->
+          <rect x="240" y="40" width="180" height="120" rx="12" fill="var(--dg-lb)"/>
+          <text x="330" y="72" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Step 2</text>
+          <text x="330" y="92" text-anchor="middle" fill="#fff" font-size="12">Propose High-Level</text>
+          <text x="330" y="108" text-anchor="middle" fill="#fff" font-size="12">Design</text>
+          <text x="330" y="140" text-anchor="middle" fill="#e8daef" font-size="10">~15 min - Draw diagrams</text>
+          <!-- Arrow 2-3 -->
+          <line x1="420" y1="100" x2="455" y2="100" stroke="var(--dg-lb)" stroke-width="3" marker-end="url(#arrowBlue)"/>
+          <!-- Step 3 -->
+          <rect x="460" y="40" width="180" height="120" rx="12" fill="var(--dg-db)"/>
+          <text x="550" y="72" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Step 3</text>
+          <text x="550" y="92" text-anchor="middle" fill="#fff" font-size="12">Deep Dive into</text>
+          <text x="550" y="108" text-anchor="middle" fill="#fff" font-size="12">Key Components</text>
+          <text x="550" y="140" text-anchor="middle" fill="#d5f5e3" font-size="10">~15 min - Trade-offs</text>
+          <!-- Arrow 3-4 -->
+          <line x1="640" y1="100" x2="675" y2="100" stroke="var(--dg-db)" stroke-width="3" marker-end="url(#arrowBlue)"/>
+          <!-- Step 4 -->
+          <rect x="680" y="40" width="180" height="120" rx="12" fill="var(--dg-cdn)"/>
+          <text x="770" y="72" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Step 4</text>
+          <text x="770" y="92" text-anchor="middle" fill="#fff" font-size="12">Wrap Up &amp;</text>
+          <text x="770" y="108" text-anchor="middle" fill="#fff" font-size="12">Discuss Extensions</text>
+          <text x="770" y="140" text-anchor="middle" fill="#fdebd0" font-size="10">~5 min - Scale &amp; edge cases</text>
+        </svg>
+      </div>
+
+      <!-- Step 1 Detail -->
+      <h3>Step 1: Understand the Problem and Establish Scope (3-5 minutes)</h3>
+      <p>The single most important thing you can do at the start of a system design interview is to resist the urge to jump into designing. Instead, ask clarifying questions. This demonstrates maturity (junior engineers start coding immediately; senior engineers make sure they are solving the right problem first), uncovers hidden requirements, and narrows the scope to something achievable within the interview time.</p>
+      <p>Your goal is to identify: what features are in scope and what are not, the expected scale (users, traffic, data volume), any specific non-functional requirements (latency, availability, consistency), and any constraints or preferences the interviewer has. Spending 3-5 minutes here saves you from going down the wrong path for 30 minutes.</p>
+
+      <p><strong>Good clarifying questions to ask:</strong></p>
+      <ol>
+        <li>"What are the most important features we need to support?" — Scopes the problem.</li>
+        <li>"How many daily active users should we design for?" — Establishes scale.</li>
+        <li>"What is the expected read-to-write ratio?" — Determines caching and replication strategy.</li>
+        <li>"Do we need to support mobile clients, web clients, or both?" — Affects API design.</li>
+        <li>"What is the acceptable latency for key operations?" — Guides architectural choices.</li>
+        <li>"Do we need strong consistency or is eventual consistency acceptable?" — Fundamental trade-off.</li>
+        <li>"What is the expected data retention period?" — Affects storage estimation.</li>
+        <li>"Should we consider international users in multiple regions?" — Multi-region architecture.</li>
+        <li>"Are there any existing systems or constraints we need to integrate with?" — Realistic constraints.</li>
+        <li>"What happens if the system goes down? What is the availability target?" — SLA requirements.</li>
+        <li>"Should we design for peak traffic or average traffic?" — Capacity planning.</li>
+        <li>"Is there a budget constraint or preference for cloud vs on-premise?" — Infrastructure context.</li>
+      </ol>
+
+      <div class="callout callout-warn">
+        <p><strong>Common Mistake:</strong> Asking zero questions and immediately drawing boxes on the whiteboard. This tells the interviewer you make assumptions without validating them — a dangerous trait in a senior engineer. Even if you think you understand the problem, ask at least 3-4 clarifying questions.</p>
+      </div>
+
+      <p>Questions in a list are easy to memorize but hard to <em>use</em>. Here is how the exchange actually sounds for a concrete prompt — <strong>"Design a news feed system"</strong> — which we will carry through all four steps below.</p>
+
+      <div class="dialogue">
+        <div class="dialogue-title">Step 1 · Scoping the news feed</div>
+        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">Is this a mobile app, a web app, or both?</span></div>
+        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">Both.</span></div>
+        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">What are the most important features? Can I assume: a user posts, and sees a feed of posts from people they follow?</span></div>
+        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">Yes — publishing a post and viewing the feed are the two we care about.</span></div>
+        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">How many daily active users should I design for, and how many people might one user follow?</span></div>
+        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">About 10 million DAU, and assume up to ~5,000 friends per user.</span></div>
+        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">Does the feed need to be ranked by relevance, or is reverse-chronological order fine?</span></div>
+        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">Reverse-chronological is fine for now — keep ranking out of scope.</span></div>
+        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">Can posts contain media, and roughly how fresh does the feed need to be?</span></div>
+        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">Text and images. A few seconds of delay before a post appears is acceptable.</span></div>
+      </div>
+
+      <p>In four short questions you have pinned down the two features, the scale (10M DAU, 5K fan-out), the consistency bar (seconds of staleness is fine → eventual consistency), and the ordering (chronological, no ranking). <strong>That is your scope.</strong> Everything downstream — the estimation, the API, the fan-out strategy — flows from these answers, which is why the three minutes spent here are the highest-leverage minutes of the interview.</p>
+
+      <!-- Step 2 Detail -->
+      <h3>Step 2: Propose a High-Level Design (10-15 minutes)</h3>
+      <p>Now that you understand the requirements, sketch the big picture. Draw the major components on the whiteboard: clients, load balancers, web servers, application services, databases, caches, message queues, and any third-party services. Connect them with arrows showing data flow. This gives both you and the interviewer a shared mental model to work from.</p>
+      <p>Start with the API design: define the key API endpoints that clients will call. For a URL shortener, that might be <code>POST /api/shorten</code> and <code>GET /:shortCode</code>. For a chat system, it might be <code>POST /api/messages</code> and <code>GET /api/messages?channel_id=X</code>. Defining the APIs first ensures you are thinking about the system from the user's perspective.</p>
+      <p>Next, draw the architecture. Use a top-down or left-to-right flow: clients on the left, backend services in the middle, data stores on the right. Label each component clearly. Show the flow for both reads and writes if they are significantly different. At this stage, keep it high-level — do not worry about which specific database engine or caching strategy you will use.</p>
+      <p>Crucially, pause and get the interviewer's agreement before proceeding. Say something like: "Does this high-level design make sense? Is there a particular area you would like me to dive deeper into?" This makes the interview collaborative and ensures you spend the deep-dive time on what the interviewer cares about most.</p>
+
+      <div class="callout callout-tip">
+        <p><strong>Tip:</strong> When drawing your high-level design, include a quick back-of-the-envelope estimation. "We estimated 100K peak QPS, so we will need roughly 20 web servers behind a load balancer, a Redis cache cluster for the hot path, and a sharded database for persistent storage." This shows you can translate requirements into concrete infrastructure.</p>
+      </div>
+
+      <!-- Step 3 Detail -->
+      <h3>Step 3: Deep Dive into Key Components (10-15 minutes)</h3>
+      <p>This is the heart of the interview and where you demonstrate depth. Pick 2-3 components that are most critical to the system's success and design them in detail. The interviewer often guides you here — pay attention to what they seem most interested in. Common deep-dive areas include: database schema design, caching strategy, how a specific algorithm works, data partitioning strategy, or handling a particular failure scenario.</p>
+      <p>For each component you deep-dive into, follow this pattern: explain what problem this component solves, present 2-3 possible approaches, analyze the trade-offs of each (time complexity, space complexity, consistency, latency, operational complexity), state which approach you would choose and why, and then discuss edge cases and failure modes.</p>
+      <p>Interviewers particularly value discussions of trade-offs. Saying "I would use a relational database" is weak. Saying "I would choose PostgreSQL over MongoDB here because our data is naturally relational (users with foreign keys to posts), we need transactional guarantees for the payment flow, and the read patterns involve joins across three tables — which SQL handles well. The trade-off is that horizontal sharding will be harder if we need to scale beyond a single instance, but at our estimated scale of 10K QPS, a single primary with read replicas should suffice" is strong. It shows you understand the options and can reason about them in context.</p>
+
+      <!-- Step 4 Detail -->
+      <h3>Step 4: Wrap Up and Discuss Extensions (3-5 minutes)</h3>
+      <p>In the final minutes, summarize your design concisely. Then proactively identify potential issues and extensions. This shows you think beyond the happy path — a critical trait for production engineering.</p>
+      <p>Topics to cover in the wrap-up:</p>
+      <ul>
+        <li><strong>Bottlenecks:</strong> "The database could become a bottleneck at 10x our current scale. I would address this by introducing sharding on user_id."</li>
+        <li><strong>Failure scenarios:</strong> "If the cache goes down, all traffic hits the database. We can mitigate this with cache warming on restart and circuit breakers to prevent cascading failures."</li>
+        <li><strong>Error handling:</strong> "We would implement retry with exponential backoff for transient failures, dead letter queues for messages that fail repeatedly, and circuit breakers for downstream service calls."</li>
+        <li><strong>Monitoring and alerting:</strong> "I would instrument the system with metrics on latency percentiles, error rates, and queue depths, with automated alerts when thresholds are breached."</li>
+        <li><strong>Future improvements:</strong> "With more time, I would add multi-region deployment for better global latency, A/B testing infrastructure, and an analytics pipeline."</li>
+      </ul>
+
+      <!-- Common Mistakes -->
+      <h3>Common Mistakes to Avoid</h3>
+      <div class="table-scroll"><table class="comparison-table">
+        <thead>
+          <tr><th>Mistake</th><th>Why It Hurts</th><th>What to Do Instead</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Jumping straight into the design</td><td>You might solve the wrong problem or miss key constraints</td><td>Spend 3-5 minutes asking clarifying questions</td></tr>
+          <tr><td>Over-engineering the solution</td><td>Adding microservices, Kafka, and Kubernetes for a system with 100 users signals poor judgment</td><td>Match complexity to scale; start simple, scale as needed</td></tr>
+          <tr><td>Going silent for long stretches</td><td>The interviewer cannot evaluate your thinking if you do not share it</td><td>Think out loud; narrate your reasoning continuously</td></tr>
+          <tr><td>Ignoring the interviewer's hints</td><td>If they ask "what about failure handling?", they want you to discuss it — do not dismiss it</td><td>Treat every interviewer question as a signal about what matters</td></tr>
+          <tr><td>Not discussing trade-offs</td><td>Saying "I would use Redis" without explaining why (vs. Memcached, vs. no cache) is shallow</td><td>For every decision, state the alternatives and why you chose this one</td></tr>
+          <tr><td>Spending too long on one component</td><td>You end up with a detailed cache design but no database or API design</td><td>Time-box each section; cover breadth before depth</td></tr>
+          <tr><td>Forgetting about non-functional requirements</td><td>A system that works but has no monitoring, no failover, and no security is not production-ready</td><td>Address availability, monitoring, security, and scaling in the wrap-up</td></tr>
+        </tbody>
+      </table></div>
+
+      <p>The mistakes table is the "don't" list. The positive counterpart is just as important — interviewers are actively looking for these behaviors:</p>
+      <div class="callout callout-tip">
+        <p><strong>Do:</strong></p>
+        <ul>
+          <li>Ask clarifying questions first, then restate the scope you heard back to the interviewer.</li>
+          <li>Propose more than one approach and compare them out loud, rather than committing to the first idea.</li>
+          <li>Lead the conversation, but check in for buy-in at each transition ("Shall I go deeper on the data model?").</li>
+          <li>Do the back-of-the-envelope math — it justifies the components you draw.</li>
+          <li>Bounce ideas off the interviewer; treat them as a collaborator, not an examiner.</li>
+          <li>When you get stuck, say what you're thinking and reason toward an answer — never go silent, and never give up.</li>
+        </ul>
+      </div>
+
+      <!-- Time Management -->
+      <h3>Time Management for a 45-Minute Interview</h3>
+      <div class="code-block">
+        <pre><code>// Suggested time allocation for a 45-minute system design interview
+
+Step 1: Understand & Scope     [0:00 - 0:05]   5 minutes
+  - Ask 5-8 clarifying questions
+  - Summarize requirements back to interviewer
+
+Step 2: High-Level Design      [0:05 - 0:20]  15 minutes
+  - Define key APIs (2-3 endpoints)
+  - Draw architecture diagram (6-8 components)
+  - Quick estimation (QPS, storage)
+  - Get interviewer alignment
+
+Step 3: Deep Dive              [0:20 - 0:38]  18 minutes
+  - Component A deep dive (8-9 min)
+  - Component B deep dive (8-9 min)
+  - Focus on trade-offs and alternatives
+
+Step 4: Wrap Up                [0:38 - 0:45]   7 minutes
+  - Summarize the design
+  - Identify bottlenecks and mitigations
+  - Discuss monitoring, error handling, future work
+  - Leave time for interviewer questions</code></pre>
+      </div>
+
+      <div class="interview-tip">
+        <div class="interview-tip-header">Interview Tip</div>
+        <p>If you feel stuck at any point, say so. "I am not sure about the best approach for X. Let me think through two options..." is much better than going silent for 60 seconds. Interviewers want to see how you handle uncertainty. Verbalizing your thought process, even when it is not fully formed, demonstrates the collaborative thinking style that teams value in senior engineers.</p>
+      </div>
+
+      <!-- Key Takeaways -->
+      <div class="takeaways">
+        <h3>Key Takeaways</h3>
+        <ul>
+          <li>Never dive into a solution without first understanding the problem scope</li>
+          <li>Ask at least 5 clarifying questions before drawing anything</li>
+          <li>Define APIs and draw a high-level diagram before deep-diving</li>
+          <li>Get interviewer alignment at each step — it is a conversation, not a monologue</li>
+          <li>Focus deep dives on the most impactful and interesting components</li>
+          <li>For every decision, discuss alternatives and trade-offs</li>
+          <li>Communicate constantly — think out loud, explain your reasoning</li>
+          <li>Show awareness of production concerns: monitoring, error handling, scaling, security</li>
+          <li>Time-box each section to ensure you cover the full design</li>
+          <li>Proactively identify bottlenecks and failure modes in the wrap-up</li>
+        </ul>
+      </div>
+
+      <div class="community-notes">
+        <h3>Community Notes</h3>
+        <p class="placeholder-text">Share your interview framework tips. <a href="CONTRIBUTING.md">Contribute here</a>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 2: SCALING ==================== -->
+    <section id="scaling" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">02</span>
         <h2>Scaling From Zero to Millions</h2>
       </div>
 
@@ -660,10 +890,10 @@ function getShardForUser(userId, totalShards) {
       </div>
     </section>
 
-    <!-- ==================== CHAPTER 2: ESTIMATION ==================== -->
+    <!-- ==================== CHAPTER 3: ESTIMATION ==================== -->
     <section id="estimation" class="chapter">
       <div class="chapter-header">
-        <span class="chapter-num">02</span>
+        <span class="chapter-num">03</span>
         <h2>Back-of-the-Envelope Estimation</h2>
       </div>
 
@@ -876,236 +1106,6 @@ Annual = 235 TB * 365 ≈ 86 PB/year (before transcoding to multiple resolutions
       <div class="community-notes">
         <h3>Community Notes</h3>
         <p class="placeholder-text">Share estimation tips or common pitfalls from your interviews. <a href="CONTRIBUTING.md">Contribute here</a>.</p>
-      </div>
-    </section>
-
-    <!-- ==================== CHAPTER 3: FRAMEWORK ==================== -->
-    <section id="framework" class="chapter">
-      <div class="chapter-header">
-        <span class="chapter-num">03</span>
-        <h2>A Framework for System Design Interviews</h2>
-      </div>
-
-      <p class="chapter-intro">System design interviews are open-ended by nature. Without a clear framework, it is easy to get lost or spend too much time on the wrong areas. A structured 4-step approach ensures you cover all bases, communicate effectively, and demonstrate the kind of systematic thinking that interviewers value.</p>
-      <p class="chapter-intro">Unlike coding interviews where there is usually one correct answer, system design interviews are conversations. The interviewer is evaluating how you think, how you communicate, how you handle ambiguity, and whether you can make reasonable trade-offs under constraints. There is no single "right" design — but there are clearly wrong approaches, and having no structure is the most common one.</p>
-      <p class="chapter-intro">This chapter breaks down each of the four steps in detail, provides concrete examples of what to say and what to ask, identifies common mistakes that sink candidates, and gives time management advice so you use your limited interview time wisely.</p>
-
-      <!-- Requirements -->
-      <div class="requirements">
-        <div class="req-box req-functional">
-          <h4>Functional Requirements</h4>
-          <ul>
-            <li>Gather and clarify problem requirements through structured questions</li>
-            <li>Produce a high-level architecture diagram with core components</li>
-            <li>Design detailed solutions for 2-3 critical components</li>
-            <li>Identify bottlenecks, failure modes, and potential improvements</li>
-          </ul>
-        </div>
-        <div class="req-box req-nonfunctional">
-          <h4>Non-Functional Requirements</h4>
-          <ul>
-            <li>Complete the design within a 45-60 minute interview window</li>
-            <li>Communicate clearly and collaborate with the interviewer throughout</li>
-            <li>Demonstrate trade-off analysis rather than prescriptive solutions</li>
-            <li>Show awareness of real-world production concerns</li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- 4-Step Diagram -->
-      <div class="diagram-container">
-        <h3 class="diagram-title">The 4-Step Framework</h3>
-        <svg viewBox="0 0 900 200" class="arch-diagram" role="img" aria-label="4-step interview framework: Understand, Design, Deep Dive, Wrap Up">
-          <defs>
-            <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--dg-server)"/></marker>
-          </defs>
-          <!-- Step 1 -->
-          <rect x="20" y="40" width="180" height="120" rx="12" fill="var(--dg-server)"/>
-          <text x="110" y="72" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Step 1</text>
-          <text x="110" y="92" text-anchor="middle" fill="#fff" font-size="12">Understand the</text>
-          <text x="110" y="108" text-anchor="middle" fill="#fff" font-size="12">Problem &amp; Scope</text>
-          <text x="110" y="140" text-anchor="middle" fill="#dbeafe" font-size="10">~5 min - Ask questions</text>
-          <!-- Arrow 1-2 -->
-          <line x1="200" y1="100" x2="235" y2="100" stroke="var(--dg-server)" stroke-width="3" marker-end="url(#arrowBlue)"/>
-          <!-- Step 2 -->
-          <rect x="240" y="40" width="180" height="120" rx="12" fill="var(--dg-lb)"/>
-          <text x="330" y="72" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Step 2</text>
-          <text x="330" y="92" text-anchor="middle" fill="#fff" font-size="12">Propose High-Level</text>
-          <text x="330" y="108" text-anchor="middle" fill="#fff" font-size="12">Design</text>
-          <text x="330" y="140" text-anchor="middle" fill="#e8daef" font-size="10">~15 min - Draw diagrams</text>
-          <!-- Arrow 2-3 -->
-          <line x1="420" y1="100" x2="455" y2="100" stroke="var(--dg-lb)" stroke-width="3" marker-end="url(#arrowBlue)"/>
-          <!-- Step 3 -->
-          <rect x="460" y="40" width="180" height="120" rx="12" fill="var(--dg-db)"/>
-          <text x="550" y="72" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Step 3</text>
-          <text x="550" y="92" text-anchor="middle" fill="#fff" font-size="12">Deep Dive into</text>
-          <text x="550" y="108" text-anchor="middle" fill="#fff" font-size="12">Key Components</text>
-          <text x="550" y="140" text-anchor="middle" fill="#d5f5e3" font-size="10">~15 min - Trade-offs</text>
-          <!-- Arrow 3-4 -->
-          <line x1="640" y1="100" x2="675" y2="100" stroke="var(--dg-db)" stroke-width="3" marker-end="url(#arrowBlue)"/>
-          <!-- Step 4 -->
-          <rect x="680" y="40" width="180" height="120" rx="12" fill="var(--dg-cdn)"/>
-          <text x="770" y="72" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Step 4</text>
-          <text x="770" y="92" text-anchor="middle" fill="#fff" font-size="12">Wrap Up &amp;</text>
-          <text x="770" y="108" text-anchor="middle" fill="#fff" font-size="12">Discuss Extensions</text>
-          <text x="770" y="140" text-anchor="middle" fill="#fdebd0" font-size="10">~5 min - Scale &amp; edge cases</text>
-        </svg>
-      </div>
-
-      <!-- Step 1 Detail -->
-      <h3>Step 1: Understand the Problem and Establish Scope (3-5 minutes)</h3>
-      <p>The single most important thing you can do at the start of a system design interview is to resist the urge to jump into designing. Instead, ask clarifying questions. This demonstrates maturity (junior engineers start coding immediately; senior engineers make sure they are solving the right problem first), uncovers hidden requirements, and narrows the scope to something achievable within the interview time.</p>
-      <p>Your goal is to identify: what features are in scope and what are not, the expected scale (users, traffic, data volume), any specific non-functional requirements (latency, availability, consistency), and any constraints or preferences the interviewer has. Spending 3-5 minutes here saves you from going down the wrong path for 30 minutes.</p>
-
-      <p><strong>Good clarifying questions to ask:</strong></p>
-      <ol>
-        <li>"What are the most important features we need to support?" — Scopes the problem.</li>
-        <li>"How many daily active users should we design for?" — Establishes scale.</li>
-        <li>"What is the expected read-to-write ratio?" — Determines caching and replication strategy.</li>
-        <li>"Do we need to support mobile clients, web clients, or both?" — Affects API design.</li>
-        <li>"What is the acceptable latency for key operations?" — Guides architectural choices.</li>
-        <li>"Do we need strong consistency or is eventual consistency acceptable?" — Fundamental trade-off.</li>
-        <li>"What is the expected data retention period?" — Affects storage estimation.</li>
-        <li>"Should we consider international users in multiple regions?" — Multi-region architecture.</li>
-        <li>"Are there any existing systems or constraints we need to integrate with?" — Realistic constraints.</li>
-        <li>"What happens if the system goes down? What is the availability target?" — SLA requirements.</li>
-        <li>"Should we design for peak traffic or average traffic?" — Capacity planning.</li>
-        <li>"Is there a budget constraint or preference for cloud vs on-premise?" — Infrastructure context.</li>
-      </ol>
-
-      <div class="callout callout-warn">
-        <p><strong>Common Mistake:</strong> Asking zero questions and immediately drawing boxes on the whiteboard. This tells the interviewer you make assumptions without validating them — a dangerous trait in a senior engineer. Even if you think you understand the problem, ask at least 3-4 clarifying questions.</p>
-      </div>
-
-      <p>Questions in a list are easy to memorize but hard to <em>use</em>. Here is how the exchange actually sounds for a concrete prompt — <strong>"Design a news feed system"</strong> — which we will carry through all four steps below.</p>
-
-      <div class="dialogue">
-        <div class="dialogue-title">Step 1 · Scoping the news feed</div>
-        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">Is this a mobile app, a web app, or both?</span></div>
-        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">Both.</span></div>
-        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">What are the most important features? Can I assume: a user posts, and sees a feed of posts from people they follow?</span></div>
-        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">Yes — publishing a post and viewing the feed are the two we care about.</span></div>
-        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">How many daily active users should I design for, and how many people might one user follow?</span></div>
-        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">About 10 million DAU, and assume up to ~5,000 friends per user.</span></div>
-        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">Does the feed need to be ranked by relevance, or is reverse-chronological order fine?</span></div>
-        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">Reverse-chronological is fine for now — keep ranking out of scope.</span></div>
-        <div class="dialogue-line q"><span class="dialogue-who">You</span><span class="dialogue-bubble">Can posts contain media, and roughly how fresh does the feed need to be?</span></div>
-        <div class="dialogue-line a"><span class="dialogue-who">Interviewer</span><span class="dialogue-bubble">Text and images. A few seconds of delay before a post appears is acceptable.</span></div>
-      </div>
-
-      <p>In four short questions you have pinned down the two features, the scale (10M DAU, 5K fan-out), the consistency bar (seconds of staleness is fine → eventual consistency), and the ordering (chronological, no ranking). <strong>That is your scope.</strong> Everything downstream — the estimation, the API, the fan-out strategy — flows from these answers, which is why the three minutes spent here are the highest-leverage minutes of the interview.</p>
-
-      <!-- Step 2 Detail -->
-      <h3>Step 2: Propose a High-Level Design (10-15 minutes)</h3>
-      <p>Now that you understand the requirements, sketch the big picture. Draw the major components on the whiteboard: clients, load balancers, web servers, application services, databases, caches, message queues, and any third-party services. Connect them with arrows showing data flow. This gives both you and the interviewer a shared mental model to work from.</p>
-      <p>Start with the API design: define the key API endpoints that clients will call. For a URL shortener, that might be <code>POST /api/shorten</code> and <code>GET /:shortCode</code>. For a chat system, it might be <code>POST /api/messages</code> and <code>GET /api/messages?channel_id=X</code>. Defining the APIs first ensures you are thinking about the system from the user's perspective.</p>
-      <p>Next, draw the architecture. Use a top-down or left-to-right flow: clients on the left, backend services in the middle, data stores on the right. Label each component clearly. Show the flow for both reads and writes if they are significantly different. At this stage, keep it high-level — do not worry about which specific database engine or caching strategy you will use.</p>
-      <p>Crucially, pause and get the interviewer's agreement before proceeding. Say something like: "Does this high-level design make sense? Is there a particular area you would like me to dive deeper into?" This makes the interview collaborative and ensures you spend the deep-dive time on what the interviewer cares about most.</p>
-
-      <div class="callout callout-tip">
-        <p><strong>Tip:</strong> When drawing your high-level design, include a quick back-of-the-envelope estimation. "We estimated 100K peak QPS, so we will need roughly 20 web servers behind a load balancer, a Redis cache cluster for the hot path, and a sharded database for persistent storage." This shows you can translate requirements into concrete infrastructure.</p>
-      </div>
-
-      <!-- Step 3 Detail -->
-      <h3>Step 3: Deep Dive into Key Components (10-15 minutes)</h3>
-      <p>This is the heart of the interview and where you demonstrate depth. Pick 2-3 components that are most critical to the system's success and design them in detail. The interviewer often guides you here — pay attention to what they seem most interested in. Common deep-dive areas include: database schema design, caching strategy, how a specific algorithm works, data partitioning strategy, or handling a particular failure scenario.</p>
-      <p>For each component you deep-dive into, follow this pattern: explain what problem this component solves, present 2-3 possible approaches, analyze the trade-offs of each (time complexity, space complexity, consistency, latency, operational complexity), state which approach you would choose and why, and then discuss edge cases and failure modes.</p>
-      <p>Interviewers particularly value discussions of trade-offs. Saying "I would use a relational database" is weak. Saying "I would choose PostgreSQL over MongoDB here because our data is naturally relational (users with foreign keys to posts), we need transactional guarantees for the payment flow, and the read patterns involve joins across three tables — which SQL handles well. The trade-off is that horizontal sharding will be harder if we need to scale beyond a single instance, but at our estimated scale of 10K QPS, a single primary with read replicas should suffice" is strong. It shows you understand the options and can reason about them in context.</p>
-
-      <!-- Step 4 Detail -->
-      <h3>Step 4: Wrap Up and Discuss Extensions (3-5 minutes)</h3>
-      <p>In the final minutes, summarize your design concisely. Then proactively identify potential issues and extensions. This shows you think beyond the happy path — a critical trait for production engineering.</p>
-      <p>Topics to cover in the wrap-up:</p>
-      <ul>
-        <li><strong>Bottlenecks:</strong> "The database could become a bottleneck at 10x our current scale. I would address this by introducing sharding on user_id."</li>
-        <li><strong>Failure scenarios:</strong> "If the cache goes down, all traffic hits the database. We can mitigate this with cache warming on restart and circuit breakers to prevent cascading failures."</li>
-        <li><strong>Error handling:</strong> "We would implement retry with exponential backoff for transient failures, dead letter queues for messages that fail repeatedly, and circuit breakers for downstream service calls."</li>
-        <li><strong>Monitoring and alerting:</strong> "I would instrument the system with metrics on latency percentiles, error rates, and queue depths, with automated alerts when thresholds are breached."</li>
-        <li><strong>Future improvements:</strong> "With more time, I would add multi-region deployment for better global latency, A/B testing infrastructure, and an analytics pipeline."</li>
-      </ul>
-
-      <!-- Common Mistakes -->
-      <h3>Common Mistakes to Avoid</h3>
-      <div class="table-scroll"><table class="comparison-table">
-        <thead>
-          <tr><th>Mistake</th><th>Why It Hurts</th><th>What to Do Instead</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Jumping straight into the design</td><td>You might solve the wrong problem or miss key constraints</td><td>Spend 3-5 minutes asking clarifying questions</td></tr>
-          <tr><td>Over-engineering the solution</td><td>Adding microservices, Kafka, and Kubernetes for a system with 100 users signals poor judgment</td><td>Match complexity to scale; start simple, scale as needed</td></tr>
-          <tr><td>Going silent for long stretches</td><td>The interviewer cannot evaluate your thinking if you do not share it</td><td>Think out loud; narrate your reasoning continuously</td></tr>
-          <tr><td>Ignoring the interviewer's hints</td><td>If they ask "what about failure handling?", they want you to discuss it — do not dismiss it</td><td>Treat every interviewer question as a signal about what matters</td></tr>
-          <tr><td>Not discussing trade-offs</td><td>Saying "I would use Redis" without explaining why (vs. Memcached, vs. no cache) is shallow</td><td>For every decision, state the alternatives and why you chose this one</td></tr>
-          <tr><td>Spending too long on one component</td><td>You end up with a detailed cache design but no database or API design</td><td>Time-box each section; cover breadth before depth</td></tr>
-          <tr><td>Forgetting about non-functional requirements</td><td>A system that works but has no monitoring, no failover, and no security is not production-ready</td><td>Address availability, monitoring, security, and scaling in the wrap-up</td></tr>
-        </tbody>
-      </table></div>
-
-      <p>The mistakes table is the "don't" list. The positive counterpart is just as important — interviewers are actively looking for these behaviors:</p>
-      <div class="callout callout-tip">
-        <p><strong>Do:</strong></p>
-        <ul>
-          <li>Ask clarifying questions first, then restate the scope you heard back to the interviewer.</li>
-          <li>Propose more than one approach and compare them out loud, rather than committing to the first idea.</li>
-          <li>Lead the conversation, but check in for buy-in at each transition ("Shall I go deeper on the data model?").</li>
-          <li>Do the back-of-the-envelope math — it justifies the components you draw.</li>
-          <li>Bounce ideas off the interviewer; treat them as a collaborator, not an examiner.</li>
-          <li>When you get stuck, say what you're thinking and reason toward an answer — never go silent, and never give up.</li>
-        </ul>
-      </div>
-
-      <!-- Time Management -->
-      <h3>Time Management for a 45-Minute Interview</h3>
-      <div class="code-block">
-        <pre><code>// Suggested time allocation for a 45-minute system design interview
-
-Step 1: Understand & Scope     [0:00 - 0:05]   5 minutes
-  - Ask 5-8 clarifying questions
-  - Summarize requirements back to interviewer
-
-Step 2: High-Level Design      [0:05 - 0:20]  15 minutes
-  - Define key APIs (2-3 endpoints)
-  - Draw architecture diagram (6-8 components)
-  - Quick estimation (QPS, storage)
-  - Get interviewer alignment
-
-Step 3: Deep Dive              [0:20 - 0:38]  18 minutes
-  - Component A deep dive (8-9 min)
-  - Component B deep dive (8-9 min)
-  - Focus on trade-offs and alternatives
-
-Step 4: Wrap Up                [0:38 - 0:45]   7 minutes
-  - Summarize the design
-  - Identify bottlenecks and mitigations
-  - Discuss monitoring, error handling, future work
-  - Leave time for interviewer questions</code></pre>
-      </div>
-
-      <div class="interview-tip">
-        <div class="interview-tip-header">Interview Tip</div>
-        <p>If you feel stuck at any point, say so. "I am not sure about the best approach for X. Let me think through two options..." is much better than going silent for 60 seconds. Interviewers want to see how you handle uncertainty. Verbalizing your thought process, even when it is not fully formed, demonstrates the collaborative thinking style that teams value in senior engineers.</p>
-      </div>
-
-      <!-- Key Takeaways -->
-      <div class="takeaways">
-        <h3>Key Takeaways</h3>
-        <ul>
-          <li>Never dive into a solution without first understanding the problem scope</li>
-          <li>Ask at least 5 clarifying questions before drawing anything</li>
-          <li>Define APIs and draw a high-level diagram before deep-diving</li>
-          <li>Get interviewer alignment at each step — it is a conversation, not a monologue</li>
-          <li>Focus deep dives on the most impactful and interesting components</li>
-          <li>For every decision, discuss alternatives and trade-offs</li>
-          <li>Communicate constantly — think out loud, explain your reasoning</li>
-          <li>Show awareness of production concerns: monitoring, error handling, scaling, security</li>
-          <li>Time-box each section to ensure you cover the full design</li>
-          <li>Proactively identify bottlenecks and failure modes in the wrap-up</li>
-        </ul>
-      </div>
-
-      <div class="community-notes">
-        <h3>Community Notes</h3>
-        <p class="placeholder-text">Share your interview framework tips. <a href="CONTRIBUTING.md">Contribute here</a>.</p>
       </div>
     </section>
 
@@ -4882,7 +4882,7 @@ function syncFileToCloud(localFile, serverMetadata) {
 
       <!-- Practice Strategy -->
       <h3>Practice Strategy: One System Per Week</h3>
-      <p>Knowing the concepts is necessary but not sufficient — you must also practice applying them under time pressure. The most effective preparation strategy is to design one complete system per week using the framework from Chapter 3. Set a 45-minute timer, pick a system from the list below, and work through the full design: clarify requirements, estimate scale, propose a high-level architecture, then deep-dive into the most interesting components. Write down your design, then compare it against published solutions to identify gaps in your thinking.</p>
+      <p>Knowing the concepts is necessary but not sufficient — you must also practice applying them under time pressure. The most effective preparation strategy is to design one complete system per week using the framework from Chapter 1. Set a 45-minute timer, pick a system from the list below, and work through the full design: clarify requirements, estimate scale, propose a high-level architecture, then deep-dive into the most interesting components. Write down your design, then compare it against published solutions to identify gaps in your thinking.</p>
       <p>Here are ten additional practice problems to supplement the systems covered in this guide. Each one exercises different combinations of the architectural patterns you have learned:</p>
       <ol>
         <li><strong>Design a proximity service (Yelp)</strong> — geospatial indexing, quadtrees, geohashing, location-based search</li>
@@ -4909,7 +4909,7 @@ function syncFileToCloud(localFile, serverMetadata) {
 
       <div class="interview-tip">
         <div class="interview-tip-header">Interview Tip</div>
-        <p>The most effective interview preparation combines breadth and depth. For breadth, practice designing a different system every week using the framework from Chapter 3 — after 10-12 systems, you will have seen most of the common architectural patterns and can quickly recognize which patterns apply to a new problem. For depth, pick 3-4 systems from this guide and know them cold — be able to walk through every component, explain every trade-off, and discuss what happens at 10x and 100x the original scale. Interviewers can tell the difference between someone who has memorized a design and someone who truly understands it. The latter comes from reading engineering blogs, studying papers, experimenting with open-source systems, and practicing under time pressure. Start today — consistency over weeks beats cramming over days.</p>
+        <p>The most effective interview preparation combines breadth and depth. For breadth, practice designing a different system every week using the framework from Chapter 1 — after 10-12 systems, you will have seen most of the common architectural patterns and can quickly recognize which patterns apply to a new problem. For depth, pick 3-4 systems from this guide and know them cold — be able to walk through every component, explain every trade-off, and discuss what happens at 10x and 100x the original scale. Interviewers can tell the difference between someone who has memorized a design and someone who truly understands it. The latter comes from reading engineering blogs, studying papers, experimenting with open-source systems, and practicing under time pressure. Start today — consistency over weeks beats cramming over days.</p>
       </div>
 
       <div class="takeaways">
